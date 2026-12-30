@@ -54,7 +54,7 @@ label{display:block;font-size:14px;font-weight:600;color:var(--soft)}label input
 .note{background:var(--mist);border-radius:14px;padding:13px 16px}.note small{display:block;color:#38473f}
 .act{display:flex;align-items:center;gap:12px}.act p{flex:1}.act button{background:var(--pine);color:#fff}
 .focus{display:flex;align-items:center;gap:12px;padding:15px 14px 15px 18px;text-decoration:none}.focus>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.focus b{font-size:18px;letter-spacing:-.01em}.focus .icon{color:var(--soft)}
-.live{background:var(--mist)}.empty{padding:36px 4px;gap:14px}.empty h2{font-size:26px;line-height:1.15;font-stretch:108%;letter-spacing:-.02em}
+.live{background:var(--mist)}.draft{display:flex;align-items:center;padding-right:10px}.draft .focus{flex:1;min-width:0}.draft .round{background:none;color:var(--soft)}.empty{padding:36px 4px;gap:14px}.empty h2{font-size:26px;line-height:1.15;font-stretch:108%;letter-spacing:-.02em}
 .update{background:var(--mist);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px}.update span{flex:1;font-weight:600}.update button{background:var(--pine);color:#fff}
 
 /* Headline panel */

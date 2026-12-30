@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import * as act from '../actions'
-import { db, deleteRounds, deleteSample } from '../db'
+import { db, deleteSample } from '../db'
 import { sampleRounds } from '../domain/sample'
 import { practiceNext } from '../domain/practice'
 import { holeCheck, roundTotals, type ScoredShot } from '../domain/sg'
 import { analysable, byNewest, computeStats, extremes, holedCount, scoreRound, sgByCategory, sum } from '../domain/stats'
 import { CATEGORIES, CATEGORY_LABEL, type RoundData } from '../domain/types'
-import { Back, BackupReminder, Seg, Sg, Sheet, SgBar, from, localDate, showDate, signed, toPar } from './bits'
+import { Back, BackupReminder, Seg, Sg, Sheet, SgBar, confirmDelete, from, localDate, showDate, signed, toPar } from './bits'
 import { Icon, Mark } from './Icon'
 import { Scorecard } from './Scorecard'
 import { useData } from './data'
@@ -55,7 +55,10 @@ export function Home() {
   return (
     <main>
       <header className="brand"><Mark /><h1>Shot Shot</h1><a className="btn primary small" href="#/new"><Icon name="plus" size={18} />New round</a></header>
-      {active.map((r) => <a key={r.round.id} className="card focus live" href={`#/play/${r.round.id}`}><span><b>Resume round</b><small>{r.round.course || 'Unnamed course'}, hole {r.round.currentHole}</small></span><Icon name="next" /></a>)}
+      {active.map((r) => <div key={r.round.id} className="card live draft">
+        <a className="focus" href={`#/play/${r.round.id}`}><span><b>Resume round</b><small>{r.round.course || 'Unnamed course'}, hole {r.round.currentHole} · {showDate(r.round.date)}</small></span><Icon name="next" /></a>
+        <button className="round" aria-label={`Delete unfinished round at ${r.round.course || 'unnamed course'}`} onClick={() => void confirmDelete(r)}><Icon name="trash" size={20} /></button>
+      </div>)}
       {backupDue && <BackupReminder />}
       <Overview />
       {done.length ? <section>
@@ -152,7 +155,7 @@ export function RoundView({ data }: { data: RoundData }) {
       <section><h2>Stats</h2><StatList stats={computeStats(holes, expected, settings)} /></section>
       {round.notes && <section><h2>Notes</h2><p className="card pad notes">{round.notes}</p></section>}
       <button onClick={() => setDetails(true)}>Edit course, date or notes</button>
-      <button className="danger" onClick={async () => { if (confirm('Delete this round? This cannot be undone.')) { await deleteRounds([round.id]); location.hash = '#/' } }}>Delete round</button>
+      <button className="danger" onClick={async () => { if (await confirmDelete(data)) location.hash = '#/' }}>Delete round</button>
       {details && <Details data={data} onClose={() => setDetails(false)} />}
     </main>
   )

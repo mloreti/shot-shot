@@ -32,9 +32,20 @@ function App() {
   return <>{view}<nav className="tabs">{TABS.map(([h, t, icon]) => <a key={h} href={h} aria-current={h === tab ? 'page' : undefined}><Icon name={icon} />{t}</a>)}</nav></>
 }
 
+/** Switches to the waiting version, then always reloads. The plugin's own reload is skipped on a page opened before the app was installed. */
+async function applyUpdate() {
+  let done = false
+  const reload = () => { if (!done) { done = true; location.reload() } }
+  setTimeout(reload, 4000)
+  const next = (await navigator.serviceWorker?.getRegistration())?.waiting
+  if (!next) return reload()
+  next.addEventListener('statechange', () => { if (next.state === 'activated') reload() })
+  next.postMessage({ type: 'SKIP_WAITING' })
+}
 function UpdateBar() {
-  const { needRefresh: [need], updateServiceWorker } = useRegisterSW()
-  return need ? <div className="update"><span>A new version is ready.</span><button className="small" onClick={() => void updateServiceWorker(true)}>Update</button></div> : null
+  const { needRefresh: [need] } = useRegisterSW()
+  const [busy, setBusy] = useState(false)
+  return need ? <div className="update"><span>{busy ? 'Updating…' : 'A new version is ready.'}</span><button className="small" disabled={busy} onClick={() => { setBusy(true); applyUpdate().catch(() => location.reload()) }}>Update</button></div> : null
 }
 
 // Ask the browser not to clear saved rounds when space runs low

@@ -7,6 +7,7 @@ const PATHS = {
   next: 'M9 5l7 7-7 7',
   undo: 'M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3',
   close: 'M6 6l12 12M18 6L6 18',
+  trash: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5',
   plus: 'M12 5v14M5 12h14',
   filter: 'M4 6h16M7 12h10M10 18h4',
   delete: 'M9 6h11v12H9l-6-6 6-6ZM12.5 9.5l5 5M17.5 9.5l-5 5',

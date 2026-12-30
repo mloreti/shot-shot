@@ -1,8 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { makeBackup, saveFile } from '../backup'
-import { db } from '../db'
+import { db, deleteRounds } from '../db'
 import type { Rate } from '../domain/stats'
-import type { Club, Lie, Shot } from '../domain/types'
+import type { Club, Lie, RoundData, Shot } from '../domain/types'
 import { LIE_LABEL } from '../domain/types'
 import { Icon } from './Icon'
 
@@ -70,4 +70,12 @@ export function ClubGrid({ clubs, value, onPick }: { clubs: Club[]; value: strin
       <button aria-pressed={value === null} onClick={() => onPick(null)}>Skip</button>
     </div>
   )
+}
+
+/** Asks first, then deletes. Resolves true if the round is gone. */
+export async function confirmDelete({ round, holes }: RoundData): Promise<boolean> {
+  const played = holes.filter((h) => h.hole.status !== 'open' || h.shots.length > 1).length
+  if (!confirm(`Delete this round at ${round.course || 'an unnamed course'}? ${played ? `${played} hole${played === 1 ? ' has' : 's have'} shots entered. ` : 'No shots are entered. '}This cannot be undone.`)) return false
+  await deleteRounds([round.id])
+  return true
 }

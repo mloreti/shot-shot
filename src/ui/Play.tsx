@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { suggestClub } from '../domain/clubs'
 import { categorize, holeScore, roundTotals } from '../domain/sg'
 import { LIES, LIE_LABEL, unitFor, type HoleData, type Lie, type RoundData, type Shot } from '../domain/types'
-import { ClubGrid, END_LIES, Seg, Sheet, Swatch, from, toPar } from './bits'
+import { ClubGrid, END_LIES, Seg, Sheet, Swatch, confirmDelete, from, toPar } from './bits'
 import { courseHole } from '../domain/geo'
 import { Icon } from './Icon'
 import { MapShot } from './MapShot'
@@ -216,6 +216,7 @@ export function Play({ data }: { data: RoundData }) {
       {sheet === 'card' && <Sheet title="Scorecard" onClose={() => setSheet(null)}>
         <Scorecard holes={holes} current={hole.id} onPick={async (x) => { await act.goToHole(round.id, x.hole.number); setSheet(null) }} />
         {round.status === 'active' && t.played > 0 && <button onClick={finish}>Finish round</button>}
+        <button className="danger" onClick={async () => { if (await confirmDelete(data)) location.hash = '#/' }}>Delete round</button>
       </Sheet>}
       {editing && <ShotEditor key={editing.id} data={h} shot={editing} onClose={() => setEdit(null)} />}
     </main>

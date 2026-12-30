@@ -111,6 +111,30 @@ test('undo, editing a past shot, and picking up', async ({ page }) => {
   await expect(page.getByText('9 (+1) thru 2')).toBeVisible()
 })
 
+test('unfinished rounds can be deleted, one at a time', async ({ page }) => {
+  let say = '', accept = false
+  page.on('dialog', (d) => { say = d.message(); void (accept ? d.accept() : d.dismiss()) })
+  await newRound(page, 'Front 9')
+  await playHole(page, { par: 4, yd: 400, shots: ['fairway 150'] }, 1)
+  await expect(page.getByText('Shot 2', { exact: true })).toBeVisible()
+  await newRound(page, 'Front 9')
+  await expect(page.getByText('Hole 1', { exact: true })).toBeVisible()
+  await page.goto('./#/')
+  const drafts = page.getByText('Resume round'), del = page.getByRole('button', { name: /Delete unfinished round/ })
+  await expect(drafts).toHaveCount(2)
+  await del.first().click()
+  expect(say).toContain('cannot be undone')
+  await expect(drafts).toHaveCount(2) // said no
+  accept = true
+  await del.first().click()
+  await expect(drafts).toHaveCount(1)
+  // Also from inside the round
+  await drafts.click()
+  await page.locator('.pill').click()
+  await tap(page, 'Delete round')
+  await expect(page.getByText('No rounds yet.')).toBeVisible()
+})
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('./')
   await page.evaluate(() => navigator.serviceWorker.ready)
