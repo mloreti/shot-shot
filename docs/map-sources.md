@@ -15,6 +15,16 @@
     server. The Overpass server itself could not be reached from the build machine, so that request
     has only been tested with a stand-in reply.
 
+## Courses that ship with the app
+
+Files in `src/data/courses`, in the app's own course format, listed in `src/library.ts`.
+
+- **The Gate** (9 holes): shapes traced in December 2026 from the 2026 county photo below, part by
+  color matching and part by eye. Holes 2 to 8 are mapped. Hole 1 has only its green and two bunkers, and
+  hole 9 has nothing, because neither was finished in the photo. Pars and yardages are from the
+  [club's course page](https://www.thegategolf.org/the-course/). Hole 3 has no yardage in the file, so
+  the app shows the length measured on the photo. Not a survey, and not made or checked by the club or the county.
+
 ## Satellite photo
 
 | Layer | Area | Grid source |

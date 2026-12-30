@@ -190,6 +190,26 @@ test('imports from OpenStreetMap after showing what is mapped', async ({ page })
   expect(asked).toBe(1)
 })
 
+test('a course that ships with the app can be added and played offline', async ({ page, context }) => {
+  await page.goto('./#/courses')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload()
+  await expect(page.getByText('Ready to add')).toBeVisible()
+  await context.setOffline(true)
+  await page.goto('./#/new')
+  await page.getByLabel('Course').fill('The Gate')
+  await expect(page.getByText('This course has a map')).toBeVisible()
+  await expect(page.getByLabel('Tees')).toHaveValue('Back') // without these the mapped yardages would be ignored
+  await tap(page, 'Start entering')
+  await expect(page.getByText('Hole 1', { exact: true })).toBeVisible()
+  await tap(page, 'Next hole')
+  await ready(page)
+  await expect(page.getByText('Par 4 · 352 yd')).toBeVisible()
+  await page.goto('./#/courses')
+  await expect(page.getByText('7 of 9 holes mapped')).toBeVisible()
+  await expect(page.getByText('Ready to add')).toHaveCount(0)
+})
+
 test('opens a course file and saves one', async ({ page }) => {
   await page.goto('./#/courses')
   const give = (text: string) => page.getByTestId('course-file').setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(text) })

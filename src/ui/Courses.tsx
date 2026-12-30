@@ -7,6 +7,7 @@ import { lineLooksOff, mergeOsm, missing, readOsm, type OsmResult } from '../dom
 import { parsePlace } from '../domain/place'
 import { FEATURE_KINDS, type Course, type CourseHole, type Feature, type FeatureKind, type LatLng } from '../domain/types'
 import { fetchOsm } from '../osmFetch'
+import { LIBRARY, addFromLibrary } from '../library'
 import { Back, Seg, Sheet } from './bits'
 import type { MapView, Pin } from './CourseMap'
 import { Icon } from './Icon'
@@ -29,6 +30,8 @@ export function CoursesPage() {
       location.hash = `#/course/${await putCourse(c)}`
     } catch (e) { setMsg((e as Error).message) }
   }
+  // Offered until it is added, and again if the map you have under that name is still blank
+  const offers = LIBRARY.map((l) => ({ ...l, mine: courses.find((c) => c.name.trim().toLowerCase() === l.name.toLowerCase()) })).filter((l) => !l.mine || (!l.mine.features.length && l.mine.holes.every((h) => !h.line)))
   return (
     <main>
       <header className="title"><h1>Courses</h1><a className="btn primary small" href="#/new-course"><Icon name="plus" size={18} />Add</a></header>
@@ -38,6 +41,9 @@ export function CoursesPage() {
         <h2>Map a course, then tap your shots</h2>
         <p>Import a course from OpenStreetMap or draw it over a satellite photo. Distances and lies then fill in by themselves.</p>
       </section>}
+      {offers.length > 0 && <><h2>Ready to add</h2><ul className="card list">{offers.map((l) => (
+        <li key={l.name}><button onClick={() => { if (!l.mine || confirm(`Replace your blank map of ${l.name}?`)) addFromLibrary(l).then((c) => { location.hash = `#/course/${c.id}` }, (e: Error) => setMsg(e.message)) }}><span>{l.name}<small>{l.note}</small></span><Icon name="plus" /></button></li>
+      ))}</ul></>}
       <button onClick={() => file.current?.click()}>Open a course file</button>
       <input ref={file} type="file" accept=".json,application/json" hidden data-testid="course-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
       {msg && <p className="note" role="status">{msg}</p>}

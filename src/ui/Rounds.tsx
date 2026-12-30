@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as act from '../actions'
 import { db, deleteSample } from '../db'
+import { addFromLibrary, LIBRARY } from '../library'
 import { sampleRounds } from '../domain/sample'
 import { practiceNext } from '../domain/practice'
 import { holeCheck, roundTotals, type ScoredShot } from '../domain/sg'
@@ -87,10 +88,13 @@ export function NewRound() {
   const last = real[0]?.round
   const [date, setDate] = useState(localDate())
   const [course, setCourse] = useState(last?.course ?? '')
-  const [tees, setTees] = useState(last?.tees ?? '')
+  const [typedTees, setTees] = useState<string | null>(null)
   const mapFor = (name: string) => courses.find((c) => c.name.trim().toLowerCase() === name.trim().toLowerCase())
   const map = mapFor(course)
-  const nine = map?.holes.length === 9
+  const ready = map ? undefined : LIBRARY.find((l) => l.name.toLowerCase() === course.trim().toLowerCase())
+  // Until you type: the tees you last played here, or the ones the map was measured from
+  const tees = typedTees ?? real.find((r) => r.round.course.trim().toLowerCase() === course.trim().toLowerCase())?.round.tees ?? map?.tees ?? ready?.tees ?? ''
+  const nine = (map?.holes.length ?? ready?.holes) === 9
   const [picked, setHoles] = useState<string | null>(null)
   const holes = picked ?? (nine ? '1-9' : '1-18')
   const [busy, setBusy] = useState(false)
@@ -104,16 +108,16 @@ export function NewRound() {
         if (busy) return
         setBusy(true)
         const [a, b] = holes.split('-').map(Number) as [number, number]
-        const id = await act.createRound({ date, course, tees, notes: '', first: a, count: b - a + 1, map })
+        const id = await act.createRound({ date, course, tees, notes: '', first: a, count: b - a + 1, map: ready ? await addFromLibrary(ready) : map })
         location.replace(`#/play/${id}`)
       }}>
         <label>Course<input required list="courses" value={course} onChange={(e) => setCourse(e.target.value)} autoComplete="off" /></label>
-        <datalist id="courses">{uniq([...courses.map((c) => c.name), ...real.map((r) => r.round.course)]).map((c) => <option key={c} value={c} />)}</datalist>
+        <datalist id="courses">{uniq([...courses.map((c) => c.name), ...LIBRARY.map((l) => l.name), ...real.map((r) => r.round.course)]).map((c) => <option key={c} value={c} />)}</datalist>
         <label>Tees<input list="tees" value={tees} onChange={(e) => setTees(e.target.value)} autoComplete="off" /></label>
         <datalist id="tees">{uniq(real.map((r) => r.round.tees)).map((c) => <option key={c} value={c} />)}</datalist>
         <label>Date<input type="date" required max={localDate()} value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <Seg label="Holes" value={holes} options={nine ? [['1-9', '9 holes'], ['1-18', '18, twice around']] : [['1-18', '18 holes'], ['1-9', 'Front 9'], ['10-18', 'Back 9']]} onChange={setHoles} />
-        <p className="hint">{map ? 'This course has a map, so you can tap where each shot finished.' : 'Pars and yardages fill in by themselves the next time you play the same course and tees.'}</p>
+        <p className="hint">{map || ready ? 'This course has a map, so you can tap where each shot finished.' : 'Pars and yardages fill in by themselves the next time you play the same course and tees.'}</p>
         <button className="primary" disabled={busy}>Start entering</button>
       </form>
     </main>

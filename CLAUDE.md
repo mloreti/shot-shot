@@ -44,7 +44,8 @@ when a map opens), Vitest, Playwright.
   is online only: never cache its tiles.
 - A course (holes, lines, shapes) is one record in `courses`. Rounds link to it by id.
 - A typed distance beats the map: correcting one clears the old map position.
-- Real courses the owner plays stay out of the repo. Tests use made-up layouts.
+- Ready-made courses ship in `src/data/courses` (listed in `src/library.ts`, sources in
+  `docs/map-sources.md`). Don't say who plays them. Other tests use made-up layouts.
 - Phase 2: the owner's first course was recently rebuilt, so check the age of
   map and satellite data before trusting it.
 
