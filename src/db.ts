@@ -76,3 +76,15 @@ export async function deleteCourse(id: string, d: ShotDb = db) {
     await d.rounds.filter((r) => r.courseId === id).modify({ courseId: null })
   })
 }
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+export const courseNamed = async (name: string, d: ShotDb = db) => (await d.courses.toArray()).find((c) => sameName(c.name, name))
+/** Adds a course, or replaces the one with the same name. Rounds entered under that name can use its map from now on. */
+export async function putCourse(c: Course, d: ShotDb = db): Promise<string> {
+  return d.transaction('rw', d.courses, d.rounds, async () => {
+    const id = (await courseNamed(c.name, d))?.id ?? uid()
+    await d.courses.put({ ...c, id })
+    await d.rounds.filter((r) => !r.isSample && sameName(r.course, c.name)).modify({ courseId: id })
+    return id
+  })
+}

@@ -190,6 +190,21 @@ test('imports from OpenStreetMap after showing what is mapped', async ({ page })
   expect(asked).toBe(1)
 })
 
+test('opens a course file and saves one', async ({ page }) => {
+  await page.goto('./#/courses')
+  const give = (text: string) => page.getByTestId('course-file').setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(text) })
+  await give('{}')
+  await expect(page.getByText('This is not a course file.')).toBeVisible()
+  await give(JSON.stringify({ app: 'shot-shot', kind: 'course', formatVersion: 1, course: COURSE }))
+  await ready(page)
+  await expect(page.getByText('This hole is ready')).toBeVisible()
+  await tap(page, 'Made Up')
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }) })
+  const dl = page.waitForEvent('download')
+  await tap(page, 'Save as a file')
+  expect((await dl).suggestedFilename()).toBe('made-up-course.json')
+})
+
 test('shapes still work when the photo server is down', async ({ page }) => {
   await page.route('https://tiledimageservices2.arcgis.com/**', (r) => r.abort())
   const move = (p: { lat: number; lng: number }) => ({ lat: p.lat - 13.8, lng: p.lng + 18.6 }) // into the photo's area

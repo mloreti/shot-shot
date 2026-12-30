@@ -85,7 +85,7 @@ describe('reading OpenStreetMap', () => {
 
 test('pasted places', () => {
   const want = { lat: 40.5, lng: -100.25 }
-  for (const t of ['40.5, -100.25', '(40.5, -100.25)', '40.5 -100.25', 'https://www.google.com/maps/place/X/@40.5,-100.25,17z/data=!4m2', 'https://maps.apple.com/?ll=40.5,-100.25&q=X', 'https://www.openstreetmap.org/#map=16/40.5/-100.25', 'https://www.google.com/maps/search/?api=1&query=40.5%2C-100.25']) expect(parsePlace(t), t).toEqual(want)
+  for (const t of ['40.5, -100.25', '40.5, −100.25', '(40.5, -100.25)', '40.5 -100.25', 'https://www.google.com/maps/place/X/@40.5,-100.25,17z/data=!4m2', 'https://maps.apple.com/?ll=40.5,-100.25&q=X', 'https://www.openstreetmap.org/#map=16/40.5/-100.25', 'https://www.google.com/maps/search/?api=1&query=40.5%2C-100.25']) expect(parsePlace(t), t).toEqual(want)
   expect(parsePlace('https://x/@1,2,3z/data=!3d40.5!4d-100.25')).toEqual(want)
   for (const t of ['', 'Some Golf Club', '95, 10', '100% golf']) expect(parsePlace(t), t).toBeNull()
 })

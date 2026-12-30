@@ -18,11 +18,29 @@ export const makeBackup = (d: ShotDb = db): Promise<Backup> =>
     clubs: await d.clubs.toArray(), settings: await d.settings.toArray(), courses: await d.courses.toArray(),
   }))
 
+const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x)
+const at = (p: unknown) => num((p as LatLng)?.lat) && num((p as LatLng)?.lng)
+const courseOk = (c: Course) => typeof c?.name === 'string' && typeof c.tees === 'string' && at(c.center) && Array.isArray(c.holes) && c.holes.length > 0 && Array.isArray(c.features)
+  && c.holes.every((h) => num(h.number) && num(h.par) && (h.yardageYd === null || num(h.yardageYd)) && (h.line === null || (Array.isArray(h.line) && h.line.length > 1 && h.line.every(at))))
+  && c.features.every((f) => typeof f.id === 'string' && FEATURE_KINDS.includes(f.kind) && Array.isArray(f.ring) && f.ring.length > 2 && f.ring.every(at))
+
+/** One course on its own, to move between phones or share */
+export const courseFile = (course: Course) => JSON.stringify({ app: 'shot-shot', kind: 'course', formatVersion: 1, course })
+export function parseCourseFile(text: string): Course {
+  let f: { app?: string; kind?: string; formatVersion?: number; course?: Course }
+  try { f = JSON.parse(text) as typeof f } catch { throw new Error('This is not a course file.') }
+  if (f?.app !== 'shot-shot') throw new Error('This is not a course file.')
+  if (f.kind !== 'course') throw new Error('This is a full backup, not a course. Restore it in Settings.')
+  if (f.formatVersion !== 1) throw new Error('This course file was made by a newer version of the app.')
+  if (!f.course || !courseOk(f.course)) throw new Error('This course file is damaged. Nothing was changed.')
+  return f.course
+}
+
 /** Checks a file fully before anything on the phone is touched. */
 export function parseBackup(text: string): Backup {
   let b: Backup
   try { b = JSON.parse(text) as Backup } catch { throw new Error('This file is not a Shot Shot backup.') }
-  if (b?.app !== 'shot-shot') throw new Error('This file is not a Shot Shot backup.')
+  if (b?.app !== 'shot-shot' || (b as { kind?: string }).kind === 'course') throw new Error('This file is not a Shot Shot backup.')
   const version: number = b.formatVersion
   if (version !== 1 && version !== 2) throw new Error('This backup was made by a newer version of the app.')
   const bad = (what: string): never => { throw new Error(`The backup is damaged: ${what}. Nothing was changed.`) }
@@ -32,7 +50,6 @@ export function parseBackup(text: string): Backup {
     if (b[k].some((x) => typeof x?.id !== 'string')) bad(`${k} without an id`)
     if (new Set(b[k].map((x) => x.id)).size !== b[k].length) bad(`repeated ${k}`)
   }
-  const num = (x: unknown) => typeof x === 'number' && Number.isFinite(x)
   const roundIds = new Set(b.rounds.map((r) => r.id))
   const holes = new Map(b.holes.map((h) => [h.id, h]))
   if (b.rounds.some((r) => typeof r.date !== 'string' || typeof r.course !== 'string' || !['active', 'finished'].includes(r.status))) bad('a round is incomplete')
@@ -40,12 +57,9 @@ export function parseBackup(text: string): Backup {
   if (b.shots.some((s) => holes.get(s.holeId)?.roundId !== s.roundId || !LIES.includes(s.startLie) || !num(s.order) || !num(s.startDistance) || !num(s.penaltyStrokes) || s.startUnit !== unitFor(s.startLie))) bad('a shot is incomplete')
   if (b.settings.length !== 1 || b.settings[0]!.id !== 'settings' || !num(b.settings[0]!.targetHandicap) || !num(b.settings[0]!.shortGameCutoffYd)) bad('settings')
   if (b.settings[0]!.benchmarkCsv) parseBenchmark(b.settings[0]!.benchmarkCsv)
-  const at = (p: unknown) => num((p as LatLng)?.lat) && num((p as LatLng)?.lng)
   const maybeAt = (p: unknown) => p === null || p === undefined || at(p)
   if (b.holes.some((h) => !maybeAt(h.tee) || !maybeAt(h.pin)) || b.shots.some((s) => !maybeAt(s.target) || !maybeAt(s.finish))) bad('a map position is wrong')
-  if (b.courses.some((c) => typeof c.name !== 'string' || !at(c.center) || !Array.isArray(c.holes) || !Array.isArray(c.features)
-    || c.holes.some((h) => !num(h.number) || !num(h.par) || (h.line !== null && !(Array.isArray(h.line) && h.line.length > 1 && h.line.every(at))))
-    || c.features.some((f) => !FEATURE_KINDS.includes(f.kind) || !Array.isArray(f.ring) || f.ring.length < 3 || !f.ring.every(at)))) bad('a course is incomplete')
+  if (!b.courses.every(courseOk)) bad('a course is incomplete')
   return version === 2 ? b : { ...b, formatVersion: 2, rounds: b.rounds.map(roundV2), holes: b.holes.map(holeV2) }
 }
 

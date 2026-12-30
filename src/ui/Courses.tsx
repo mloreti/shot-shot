@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useRef, useState } from 'react'
-import { db, deleteCourse, uid } from '../db'
+import { courseFile, parseCourseFile, saveFile } from '../backup'
+import { courseNamed, db, deleteCourse, putCourse, uid } from '../db'
 import { bearing, distanceYd, fromXY, greenCenter, lengthYd, orientLine } from '../domain/geo'
 import { photoFor } from '../domain/imagery'
 import { lineLooksOff, mergeOsm, missing, readOsm, type OsmResult } from '../domain/osm'
@@ -19,6 +20,15 @@ const readyHoles = (c: Course) => c.holes.filter((h) => !missing(c, h).length).l
 
 export function CoursesPage() {
   const { courses } = useData()
+  const file = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState('')
+  const open = async (f: File) => {
+    try {
+      const c = parseCourseFile(await f.text())
+      if ((await courseNamed(c.name)) && !confirm(`Replace your map of ${c.name} with this file?`)) return
+      location.hash = `#/course/${await putCourse(c)}`
+    } catch (e) { setMsg((e as Error).message) }
+  }
   return (
     <main>
       <header className="title"><h1>Courses</h1><a className="btn primary small" href="#/new-course"><Icon name="plus" size={18} />Add</a></header>
@@ -28,6 +38,9 @@ export function CoursesPage() {
         <h2>Map a course, then tap your shots</h2>
         <p>Import a course from OpenStreetMap or draw it over a satellite photo. Distances and lies then fill in by themselves.</p>
       </section>}
+      <button onClick={() => file.current?.click()}>Open a course file</button>
+      <input ref={file} type="file" accept=".json,application/json" hidden data-testid="course-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
+      {msg && <p className="note" role="status">{msg}</p>}
       <p className="hint">Maps are optional. Rounds at any other course use the keypad.</p>
     </main>
   )
@@ -61,12 +74,8 @@ export function NewCourse() {
   const add = async (r?: OsmResult) => {
     const now = new Date().toISOString()
     const c: Course = { id: uid(), name: name.trim(), tees: tees.trim(), center: center!, holes: blankHoles(count), features: [], osmImportedAt: null, createdAt: now, updatedAt: now }
-    await db.transaction('rw', db.courses, db.rounds, async () => {
-      await db.courses.add(r ? mergeOsm(c, r, now) : c)
-      // Rounds already entered under this name can use the map from now on
-      await db.rounds.filter((x) => !x.isSample && x.course.trim().toLowerCase() === c.name.toLowerCase()).modify({ courseId: c.id })
-    })
-    location.replace(`#/course/${c.id}`)
+    const id = await putCourse(r ? mergeOsm(c, r, now) : c)
+    location.replace(`#/course/${id}`)
   }
   return (
     <main>
@@ -77,7 +86,8 @@ export function NewCourse() {
         <datalist id="played">{[...new Set(rounds.filter((r) => !r.round.isSample).map((r) => r.round.course))].map((c) => <option key={c} value={c} />)}</datalist>
         <label>Tees you play<input value={tees} onChange={(e) => setTees(e.target.value)} autoComplete="off" /></label>
         <Seg label="Holes" value={count} options={[[18, '18 holes'], [9, '9 holes']]} onChange={setCount} />
-        <label>Where it is<input value={place} onChange={(e) => { setPlace(e.target.value); setMsg('') }} autoComplete="off" placeholder="Paste a map link or coordinates" />{place.trim() && !center && <small className="err">No location in that. Use the full link from your browser, or coordinates like 40.12, −100.34.</small>}</label>
+        <label>Where it is<input value={place} onChange={(e) => { setPlace(e.target.value); setMsg('') }} autoComplete="off" placeholder="40.12, −100.34" />{place.trim() && !center && <small className="err">No location in that. It should look like 40.12, −100.34.</small>}</label>
+        <p className="hint">In Google Maps, find the course and press and hold on it. Copy the two numbers that appear, then paste them here.</p>
         <button className="tint" onClick={() => {
           setMsg('Finding you…')
           navigator.geolocation?.getCurrentPosition((p) => { setPlace(`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`); setMsg('') },
@@ -254,6 +264,7 @@ function CourseSheet({ c, msg, onSave, onClose, onOsm }: { c: Course; msg: strin
       <button className="primary" disabled={!name.trim()} onClick={() => onSave({ name: name.trim(), tees: tees.trim() })}>Save</button>
       <button onClick={onOsm}>{c.osmImportedAt ? 'Import from OpenStreetMap again' : 'Import from OpenStreetMap'}</button>
       {msg && <p className="note" role="status">{msg}</p>}
+      <button onClick={() => void saveFile(`${c.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}-course.json`, courseFile(c), 'application/json')}>Save as a file</button>
       <button className="danger" onClick={async () => { if (confirm(`Delete the map of ${c.name}? Rounds played there are kept.`)) { location.hash = '#/courses'; await deleteCourse(c.id) } }}>Delete this map</button>
     </Sheet>
   )

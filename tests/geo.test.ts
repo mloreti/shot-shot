@@ -2,8 +2,8 @@ import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { describe, expect, test } from 'vitest'
 import * as act from '../src/actions'
-import { makeBackup, parseBackup, restoreBackup } from '../src/backup'
-import { ShotDb, deleteCourse } from '../src/db'
+import { courseFile, makeBackup, parseBackup, parseCourseFile, restoreBackup } from '../src/backup'
+import { ShotDb, deleteCourse, putCourse } from '../src/db'
 import { bearing, centroid, courseHole, distanceYd, fromXY, greenCenter, holeYardage, inside, missFrom, orientLine, spotAt, toHole } from '../src/domain/geo'
 import type { Course, Feature, FeatureKind, LatLng } from '../src/domain/types'
 
@@ -141,6 +141,21 @@ describe('rounds on a map', () => {
     expect((await e.rounds.get(id))!.courseId).toBeNull()
     expect(await e.shots.count()).toBe(2)
   })
+})
+
+test('a course file opens on another phone and links rounds already entered there', async () => {
+  const c = parseCourseFile(courseFile(course())), d = open()
+  expect(c).toEqual(course())
+  const round = await act.createRound({ date: '2026-01-02', course: ' made up', tees: '', notes: '', first: 1, count: 1 }, d)
+  const id = await putCourse(c, d)
+  expect((await d.rounds.get(round))!.courseId).toBe(id)
+  expect(await putCourse({ ...c, tees: 'Red' }, d)).toBe(id) // replaces, never doubles
+  expect(await d.courses.toArray()).toEqual([{ ...c, tees: 'Red', id }])
+  expect(() => parseCourseFile('nope')).toThrow(/not a course file/)
+  expect(() => parseCourseFile(courseFile({ ...course(), holes: [] }))).toThrow(/damaged/)
+  const b = JSON.stringify(await makeBackup(d))
+  expect(() => parseCourseFile(b)).toThrow(/full backup/)
+  expect(() => parseBackup(courseFile(course()))).toThrow(/not a Shot Shot backup/)
 })
 
 test('a phone or backup from the first version upgrades without losing anything', async () => {
