@@ -25,7 +25,7 @@ input[aria-invalid=true]{border-color:var(--loss)}.err{color:#a32020}
 .note{background:var(--card);border-left:6px solid var(--ink);padding:12px;border-radius:0 12px 12px 0}
 .warn{border-color:var(--sun)}.note button{margin-top:8px}
 .row,.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
-.two{grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:12px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:12px}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}.seg button{padding:6px 4px;font-size:16px}
 .seg+.seg{margin-top:6px}[aria-label$=" yards"].seg{grid-template-columns:repeat(6,1fr)}
 .grid4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid4 button{min-height:58px}
@@ -79,3 +79,11 @@ dt{font-weight:700;margin-top:10px}dd{margin:0}.notes{white-space:pre-wrap}
 .result b{font-size:56px;line-height:1}.result small{display:block}
 .shots li button{display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:6px;border-width:1px}.shots span{flex:1}.shots small{display:block;font-weight:400}.shots em{font-style:normal;text-decoration:underline}
 .stepper{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;text-align:center}.stepper b{font-size:52px}.stepper button{font-size:28px}
+.btn{display:flex;flex-direction:column;justify-content:center}
+.lies button{white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em}
+.two{align-items:end}
+.finish{position:sticky;bottom:0;background:var(--paper);padding:6px 0 calc(4px + env(safe-area-inset-bottom));z-index:2}
+@media(max-width:350px){.lies button{font-size:12.5px}.holename small{display:block;margin:0}.seg[aria-label=Par]{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:700px){.play .keypad button{min-height:44px}.lies button{min-height:46px}.play{gap:5px}.current{gap:5px}.where b{font-size:22px}.readout b{font-size:34px}}
+.lies{grid-template-columns:repeat(5,auto)}.lies button{padding:4px 2px}
+@media(max-height:600px){.play .keypad button{min-height:38px}.finish button{min-height:48px}.extras button{min-height:38px}.play .holebar button,.three button{min-height:44px}}

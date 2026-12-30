@@ -6,7 +6,8 @@ import { SampleNote, Seg } from './bits'
 import { useData } from './data'
 
 const lost = (v: number) => (v >= 0 ? `${v.toFixed(2)} lost` : `${(-v).toFixed(2)} gained`)
-const Range = ({ a }: { a: Area }) => <>{a.shots} shots{a.shots > 1 && <>, likely {a.range[0].toFixed(1).replace('-', '−')} to {a.range[1].toFixed(1).replace('-', '−')} lost</>}</>
+const one = (v: number) => (Math.abs(v) < 0.05 ? '0.0' : v.toFixed(1).replace('-', '−'))
+const Range = ({ a }: { a: Area }) => <>{a.shots} shots{a.shots > 1 && <>, likely {one(a.range[0])} to {one(a.range[1])} lost</>}</>
 
 export function PracticePage() {
   const { rounds, tour, settings } = useData()

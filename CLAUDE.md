@@ -27,5 +27,18 @@ of truth, including the scope of each phase.
 ## Stack
 
 React, strict TypeScript, Vite, vite-plugin-pwa, Dexie, Vitest, Playwright.
-MapLibre GL arrives in Phase 2. No code or commands exist yet; add the
-commands here when the project is scaffolded.
+MapLibre GL arrives in Phase 2.
+
+- `npm test` logic, `npm run e2e` browser tests (builds first), `npm run typecheck`
+- `src/domain` pure logic, `src/actions.ts` every change to a round (undoable),
+  `src/db.ts` storage, `src/ui` screens, `src/data` editable CSV tables
+- Pushing to `main` tests and deploys to GitHub Pages
+
+## Decisions
+
+- A gimme counts as one holed putt. A picked-up hole keeps its score but is
+  left out of strokes gained and stats.
+- "Short-sided" is an optional flag on approaches that miss the green.
+- The repo is public: keep the owner's personal details out of it.
+- Phase 2: the owner's first course was recently rebuilt, so check the age of
+  map and satellite data before trusting it.

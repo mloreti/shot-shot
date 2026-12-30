@@ -1,6 +1,7 @@
-# Benchmark sources (proposed, awaiting owner approval)
+# Benchmark sources
 
-No benchmark data is in the repo yet. Sources checked 2026-12-30.
+Approved by the owner. Sources checked 2026-12-30. How they are combined:
+`benchmark-method.md`.
 
 ## Tour baseline
 
