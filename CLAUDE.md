@@ -46,6 +46,9 @@ when a map opens), Vitest, Playwright.
 - A typed distance beats the map: correcting one clears the old map position.
 - Ready-made courses ship in `src/data/courses` (listed in `src/library.ts`, sources in
   `docs/map-sources.md`). Don't say who plays them. Other tests use made-up layouts.
+- `/the-gate/` is a one-off page about one round (`src/story`, data in
+  `src/data/rounds`), scored by the app's own code. The player's yardages beat the
+  watch. Never add a name, date, times or heart rate to it.
 - Phase 2: the owner's first course was recently rebuilt, so check the age of
   map and satellite data before trusting it.
 

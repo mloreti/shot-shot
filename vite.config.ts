@@ -7,11 +7,13 @@ const base = '/shot-shot/'
 
 export default defineConfig({
   base,
+  // The app, plus a one-off page about a single round at /the-gate/
+  build: { rollupOptions: { input: ['index.html', 'the-gate/index.html'] } },
   plugins: [
     react(),
     VitePWA({
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallbackDenylist: [/\/the-gate(\/|$)/] },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Shot Shot', short_name: 'Shot Shot',
