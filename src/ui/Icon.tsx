@@ -13,7 +13,7 @@ const PATHS = {
   down: 'M6 9l6 6 6-6',
   map: 'M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4ZM9 4v13M15 7v13',
   photo: 'M12 3l9 5-9 5-9-5 9-5ZM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5',
-  keypad: 'M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01',
+  keypad: 'M4.5 5h1.5v1.5h-1.5zM11.25 5h1.5v1.5h-1.5zM18 5h1.5v1.5h-1.5zM4.5 11h1.5v1.5h-1.5zM11.25 11h1.5v1.5h-1.5zM18 11h1.5v1.5h-1.5zM4.5 17h1.5v1.5h-1.5zM11.25 17h1.5v1.5h-1.5zM18 17h1.5v1.5h-1.5z',
 } as const
 export type IconName = keyof typeof PATHS
 export const Icon = ({ name, size = 24 }: { name: IconName; size?: number }) => (

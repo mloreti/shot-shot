@@ -24,7 +24,7 @@ export function sampleRounds(count = 8, today = new Date()): RoundData[] {
       for (let k = 1; k <= 14; k++) {
         const s = {
           id: `${hole.id}-s${k}`, roundId: id, holeId: hole.id, order: k, club: club(lie, d), startLie: lie, startDistance: d, startUnit: unitFor(lie),
-          penaltyStrokes: 0, gimme: false, shortSided: false, missRightYd: null as number | null, missLongYd: null, target: null, finish: null,
+          penaltyStrokes: 0, gimme: false, shortSided: false, missRightYd: null as number | null, missLongYd: null as number | null, target: null, finish: null,
         }
         shots.push(s)
         if (lie === 'green') {
@@ -37,7 +37,7 @@ export function sampleRounds(count = 8, today = new Date()): RoundData[] {
         const aim = Math.min(d, reach)
         const long = bell() * aim * (full ? 0.05 : 0.16)
         const side = bell() * aim * (full ? 0.065 : 0.1)
-        if (full) s.missRightYd = Math.round(side) + 0
+        if (full) { s.missRightYd = Math.round(side) + 0; s.missLongYd = Math.round(long) + 0 }
         const left = Math.max(1, Math.round(Math.hypot(d - aim - long, side)))
         if (Math.abs(side) > 34 && r() < 0.4) { s.penaltyStrokes = 1; lie = 'rough'; d = Math.max(20, left); continue }
         d = left

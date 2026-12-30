@@ -12,4 +12,5 @@ offline once installed.
 - [What it should do](SPEC.md)
 - [Benchmark sources and limits](docs/benchmark-sources.md)
 - [How the "estimated" target is built](docs/benchmark-method.md)
+- [Map sources, terms and measuring rules](docs/map-sources.md)
 - [The 18-hole test round, shot by shot](docs/test-round.md)

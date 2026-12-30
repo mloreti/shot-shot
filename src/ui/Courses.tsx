@@ -61,7 +61,11 @@ export function NewCourse() {
   const add = async (r?: OsmResult) => {
     const now = new Date().toISOString()
     const c: Course = { id: uid(), name: name.trim(), tees: tees.trim(), center: center!, holes: blankHoles(count), features: [], osmImportedAt: null, createdAt: now, updatedAt: now }
-    await db.courses.add(r ? mergeOsm(c, r, now) : c)
+    await db.transaction('rw', db.courses, db.rounds, async () => {
+      await db.courses.add(r ? mergeOsm(c, r, now) : c)
+      // Rounds already entered under this name can use the map from now on
+      await db.rounds.filter((x) => !x.isSample && x.course.trim().toLowerCase() === c.name.toLowerCase()).modify({ courseId: c.id })
+    })
     location.replace(`#/course/${c.id}`)
   }
   return (
@@ -185,7 +189,7 @@ export function CourseEditor({ course: c }: { course: Course }) {
       </div>
       {tool ? <div className="panel">
         <p><b>{HOW[tool]}</b><small>{pts.length ? `${pts.length} point${pts.length === 1 ? '' : 's'}. Drag any point to fix it.` : 'Pinch to zoom, twist to turn.'}</small></p>
-        <div className="row"><button onClick={stop}>Cancel</button><button disabled={!pts.length} onClick={() => setPts(pts.slice(0, -1))}>Remove last</button><button className="primary" disabled={!enough} onClick={() => void done()}>Done</button></div>
+        <div className="row"><button onClick={stop}>Cancel</button><button disabled={!pts.length} onClick={() => setPts(pts.slice(0, -1))}>Undo tap</button><button className="primary" disabled={!enough} onClick={() => void done()}>Done</button></div>
       </div> : picked ? <Picked f={picked} holes={c.holes} onDone={() => setSel(null)}
         onChange={(p) => void save((c) => ({ ...c, features: c.features.map((f) => (f.id === picked.id ? { ...f, ...p, source: 'drawn' } : f)) }))}
         onDelete={() => { setSel(null); void save((c) => ({ ...c, features: c.features.filter((f) => f.id !== picked.id) })) }} />

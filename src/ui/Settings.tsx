@@ -65,14 +65,14 @@ export function SettingsPage() {
         <div className="clubs">{clubs.map((c) => <ClubRow key={c.id} club={c} />)}</div>
         <button onClick={async () => { const names = clubs.map((c) => c.name); let i = 1; while (names.includes(`Club ${i}`)) i++; await db.clubs.add({ id: uid(), name: `Club ${i}`, carryYd: null, sort: Math.max(0, ...clubs.map((c) => c.sort)) + 1 }) }}>Add a club</button>
       </section>
-      <h2>Your data</h2><section className="stack card pad"><p className="hint">Everything stays on this device. A backup is the only other copy.</p>
+      <h2>Your data</h2><section className="stack card pad"><p className="hint">Rounds and courses stay on this device. A backup is the only other copy. Maps go online only when you turn on the photo or import from OpenStreetMap, which tells those services the area you are looking at.</p>
         <button className="primary" onClick={() => void backUpNow()}>Back up (JSON)</button>
         <button onClick={() => restore.current?.click()}>Restore a backup</button>
         <input ref={restore} type="file" accept=".json,application/json" hidden data-testid="restore" onChange={(e) => {
           const file = e.target.files?.[0]; e.target.value = ''
           if (file) void guard(async () => {
             const b = parseBackup(await file.text())
-            if (!confirm(`Replace everything on this device with ${b.rounds.length} round${b.rounds.length === 1 ? '' : 's'} from this backup?`)) return 'Restore cancelled.'
+            if (!confirm(`Replace everything on this device with ${b.rounds.length} round${b.rounds.length === 1 ? '' : 's'} and ${b.courses.length} mapped course${b.courses.length === 1 ? '' : 's'} from this backup?`)) return 'Restore cancelled.'
             await restoreBackup(b); return 'Backup restored.'
           })
         }} />

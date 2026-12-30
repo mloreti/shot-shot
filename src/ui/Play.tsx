@@ -4,15 +4,16 @@ import { db } from '../db'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { suggestClub } from '../domain/clubs'
 import { categorize, holeScore, roundTotals } from '../domain/sg'
-import { LIES, LIE_LABEL, unitFor, type Club, type HoleData, type Lie, type RoundData, type Shot } from '../domain/types'
-import { Seg, Sheet, from, toPar } from './bits'
+import { LIES, LIE_LABEL, unitFor, type HoleData, type Lie, type RoundData, type Shot } from '../domain/types'
+import { ClubGrid, END_LIES, Seg, Sheet, Swatch, from, toPar } from './bits'
+import { courseHole } from '../domain/geo'
 import { Icon } from './Icon'
+import { MapShot } from './MapShot'
 import { Scorecard } from './Scorecard'
 import { useData } from './data'
 import { MissPicker, missText, type MissValue } from './Miss'
 
 const PAR: [number, string][] = [[3, 'Par 3'], [4, 'Par 4'], [5, 'Par 5'], [6, 'Par 6']]
-const END_LIES: Lie[] = ['fairway', 'rough', 'sand', 'recovery', 'green']
 const inRange = (n: number, lie: Lie) => Number.isInteger(n) && n >= 1 && n <= (lie === 'green' ? 200 : 700)
 
 function Keypad({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -22,15 +23,6 @@ function Keypad({ value, onChange }: { value: string; onChange: (v: string) => v
       <button onClick={() => onChange('')} aria-label="Clear number" className="word">Clear</button>
       <button onClick={() => onChange(value ? (value + '0').slice(0, 3) : '')}>0</button>
       <button onClick={() => onChange(value.slice(0, -1))} aria-label="Delete last digit"><Icon name="delete" size={26} /></button>
-    </div>
-  )
-}
-
-function ClubGrid({ clubs, value, onPick }: { clubs: Club[]; value: string | null; onPick: (c: string | null) => void }) {
-  return (
-    <div className="grid4">
-      {clubs.map((c) => <button key={c.id} aria-pressed={c.name === value} onClick={() => onPick(c.name)}>{c.name}</button>)}
-      <button aria-pressed={value === null} onClick={() => onPick(null)}>Skip</button>
     </div>
   )
 }
@@ -113,8 +105,6 @@ const ShotList = ({ shots, onPick }: { shots: Shot[]; onPick: (s: Shot) => void 
   </ol>
 )
 
-const Swatch = ({ lie }: { lie: Lie }) => <i className={`swatch ${lie}`} aria-hidden />
-
 function CurrentShot({ data, shot, onShots, onPickup }: { data: HoleData; shot: Shot; onShots: () => void; onPickup: () => void }) {
   const { clubs, rounds, settings } = useData()
   const { hole } = data
@@ -161,6 +151,8 @@ function CurrentShot({ data, shot, onShots, onPickup }: { data: HoleData; shot: 
 
 export function Play({ data }: { data: RoundData }) {
   const { round, holes } = data
+  const { courses } = useData()
+  const course = courses.find((c) => c.id === round.courseId)
   const h = holes.find((x) => x.hole.number === round.currentHole) ?? holes[0]!
   const { hole, shots } = h
   const [edit, setEdit] = useState<string | null>(null)
@@ -169,9 +161,16 @@ export function Play({ data }: { data: RoundData }) {
   const canUndo = useLiveQuery(() => db.undo.where({ roundId: round.id }).count(), [round.id])
   useEffect(() => { if (hole.status === 'open' && !shots.length && hole.yardageYd !== null) void act.ensureTeeShot(hole) }, [hole.id, hole.status, shots.length, hole.yardageYd])
   useEffect(() => { window.scrollTo(0, 0) }, [hole.id])
+  const [keypad, setKeypad] = useState(false)
+  /** Putts use the keypad unless the map is asked for: a tap is too coarse for feet */
+  const [puttOnMap, setPuttOnMap] = useState<string | null>(null)
   const t = roundTotals(data)
   const current = shots[shots.length - 1]
   const editing = shots.find((s) => s.id === edit)
+  const mapHole = course && courseHole(course, hole.number)
+  const canMap = !!mapHole?.line && hole.status === 'open' && !!current
+  const onMap = canMap && (current.startLie === 'green' ? puttOnMap === current.id : !keypad)
+  const pickup = () => { setPick(hole.par + 2); setSheet('pickup') }
   const go = (d: number) => holes.find((x) => x.hole.number === hole.number + d)?.hole.number
   const left = holes.filter((x) => x.hole.status === 'open').length
   const score = holeScore(h)
@@ -181,9 +180,10 @@ export function Play({ data }: { data: RoundData }) {
     location.hash = `#/round/${round.id}`
   }
   return (
-    <main className="play">
+    <main className={onMap ? 'play mapper' : 'play'}>
       <header className="bar">
-        <a className="round" href={round.status === 'finished' ? `#/round/${round.id}` : '#/'} aria-label="Leave entry"><Icon name="close" size={20} /></a>
+        <div className="left"><a className="round" href={round.status === 'finished' ? `#/round/${round.id}` : '#/'} aria-label="Leave entry"><Icon name="close" size={20} /></a>
+          {canMap && <button className="round" aria-label={onMap ? 'Use the keypad' : 'Use the map'} onClick={() => { if (current.startLie === 'green') setPuttOnMap(onMap ? null : current.id); else setKeypad(onMap) }}><Icon name={onMap ? 'keypad' : 'map'} size={20} /></button>}</div>
         <button className="pill" onClick={() => setSheet('card')}>{t.played ? `${t.score} (${toPar(t.toPar)}) thru ${t.played}` : 'Scorecard'}<Icon name="down" size={16} /></button>
         <button className="undo" disabled={!canUndo} onClick={() => act.undo(round.id)}><Icon name="undo" size={20} />Undo</button>
       </header>
@@ -194,7 +194,8 @@ export function Play({ data }: { data: RoundData }) {
         <button aria-label="Next hole" disabled={!go(1)} onClick={() => act.goToHole(round.id, go(1)!)}><Icon name="next" /></button>
       </div>
       {!shots.length && hole.status === 'open' && <HoleSetup key={hole.id} data={h} />}
-      {hole.status === 'open' && current && <CurrentShot key={`${current.id}-${current.startLie}-${current.startDistance}`} data={h} shot={current} onShots={() => setSheet('shots')} onPickup={() => { setPick(hole.par + 2); setSheet('pickup') }} />}
+      {onMap && <MapShot key={current.id} course={course!} mapHole={mapHole!} data={h} shot={current} onShots={() => setSheet('shots')} onPickup={pickup} />}
+      {hole.status === 'open' && current && !onMap && <CurrentShot key={`${current.id}-${current.startLie}-${current.startDistance}`} data={h} shot={current} onShots={() => setSheet('shots')} onPickup={pickup} />}
       {hole.status !== 'open' && <div className="stack">
         <div className="lie-panel result"><div><small>{hole.status === 'pickup' ? 'Picked up' : 'Holed out'}</small><b>{score}</b><span>{score === null ? '' : score === hole.par ? 'Par' : `${toPar(score - hole.par)} to par`}</span></div></div>
         {hole.status === 'pickup' && <p className="hint">Left out of strokes gained.</p>}

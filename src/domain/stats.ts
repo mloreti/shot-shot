@@ -21,7 +21,7 @@ export const scoreRound = (r: RoundData, e: Expected, cutoffYd: number): ScoredS
 export const roundMatches = (r: RoundData, f: Filter) =>
   (!f.course || r.round.course === f.course) && (!f.from || r.round.date >= f.from) && (!f.to || r.round.date <= f.to)
 
-export const shotMatches = (s: ScoredShot, f: Filter) =>
+export const shotMatches = (s: Pick<ScoredShot, 'shot' | 'category'>, f: Filter) =>
   (!f.category || s.category === f.category) && (!f.lie || s.shot.startLie === f.lie) &&
   (!f.club || s.shot.club === f.club) &&
   (f.min === null || s.shot.startDistance >= f.min) && (f.max === null || s.shot.startDistance <= f.max)
@@ -113,6 +113,7 @@ export const definitions = (s: Settings): [string, string][] => [
   ['Greens', 'Holes where the ball was on the green (or holed) in par minus 2 strokes or fewer, penalties included.'],
   ['Penalties', 'Total penalty strokes.'],
   ['Big misses', `Shots more than ${s.bigMissYd} yards left or right of your target, out of shots where you entered a left/right miss. Putts are left out.`],
+  ['Dispersion', 'Where shots finish compared with where you aimed, measured along your own target line. A ball lost to a penalty counts where it went if you tapped that spot. Picked-up holes are included.'],
   ['Short-sided', 'Approaches you marked short-sided, out of all approaches that missed the green.'],
   ['Up-and-downs', 'Holes finished in 2 strokes or fewer from the first short game shot, penalties included.'],
   ['Three-putts', 'Holes with three or more putts, out of holes with a putt.'],

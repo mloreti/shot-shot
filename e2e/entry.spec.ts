@@ -140,7 +140,7 @@ for (const [w, h] of [[320, 568], [375, 667], [390, 844]] as const) {
     await expect(page.getByRole('button', { name: 'Delete sample data' })).toBeVisible()
     await shot('home')
     await page.locator('.list a').first().click(); await expect(page.getByText('Costliest shots')).toBeVisible(); await shot('round')
-    for (const t of ['Trends', 'Practice', 'Settings']) { await page.getByRole('link', { name: t, exact: true }).click(); await expect(page.locator('h1')).toContainText(t); if (t === 'Trends') { await page.getByRole('button', { name: 'Filters' }).click(); await shot('filters'); await page.getByRole('button', { name: 'Close' }).click() } await shot(t) }
+    for (const t of ['Courses', 'Trends', 'Practice', 'Settings']) { await page.getByRole('link', { name: t, exact: true }).click(); await expect(page.locator('h1')).toContainText(t); if (t === 'Trends') { await page.getByRole('button', { name: 'Filters' }).click(); await shot('filters'); await page.getByRole('button', { name: 'Close' }).click() } await shot(t) }
     await newRound(page); await shot('setup')
     await digits(page, '400'); await tap(page, 'Start hole 1'); await expect(page.getByText('Where did it finish?')).toBeVisible(); await shot('shot')
     await expect(page.getByRole('button', { name: 'In the hole' })).toBeInViewport({ ratio: 1 })

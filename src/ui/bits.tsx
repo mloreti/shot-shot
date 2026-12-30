@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { makeBackup, saveFile } from '../backup'
 import { db } from '../db'
 import type { Rate } from '../domain/stats'
-import type { Shot } from '../domain/types'
+import type { Club, Lie, Shot } from '../domain/types'
 import { LIE_LABEL } from '../domain/types'
 import { Icon } from './Icon'
 
@@ -60,3 +60,14 @@ export const BackupReminder = () => (
   <div className="note act"><p><b>Back up your rounds.</b><small>They only exist on this device.</small></p><button className="small" onClick={() => void backUpNow()}>Back up now</button></div>
 )
 export const SampleNote = () => <p className="note"><b>Sample data</b><small>Made-up rounds. They stop counting once you finish a real one.</small></p>
+
+export const END_LIES: Lie[] = ['fairway', 'rough', 'sand', 'recovery', 'green']
+export const Swatch = ({ lie }: { lie: Lie }) => <i className={`swatch ${lie}`} aria-hidden />
+export function ClubGrid({ clubs, value, onPick }: { clubs: Club[]; value: string | null; onPick: (c: string | null) => void }) {
+  return (
+    <div className="grid4">
+      {clubs.map((c) => <button key={c.id} aria-pressed={c.name === value} onClick={() => onPick(c.name)}>{c.name}</button>)}
+      <button aria-pressed={value === null} onClick={() => onPick(null)}>Skip</button>
+    </div>
+  )
+}

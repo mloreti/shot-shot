@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NO_FILTER, analysable, computeStats, definitions, holedCount, roundMatches, scoreRound, sgByCategory, shotMatches, sum, type Filter, type Rate, type Stats } from '../domain/stats'
 import { CATEGORIES, CATEGORY_LABEL, LIES, LIE_LABEL, type Category, type Lie } from '../domain/types'
 import { SampleNote, Seg, Sg, SgBar, Sheet, pct, showDate, signed } from './bits'
+import { DispersionCard } from './Dispersion'
 import { Icon } from './Icon'
 import { useData } from './data'
 
@@ -109,6 +110,7 @@ export function Trends() {
           <p className="hint">{used.length} round{used.length === 1 ? '' : 's'}, {all.length} shots, average {signed(sum(all.map((s) => s.sg)) / all.length)} a shot.</p>
         </section>
         <section><h2>By category, per 18</h2><div className="card cats">{CATEGORIES.filter((c) => cat[c].shots).map((c) => { const v = per18(cat[c].sg, holes); return <div key={c}><span>{CATEGORY_LABEL[c]}<small>{cat[c].shots} shots</small></span><SgBar value={v} max={max} /><Sg value={v} /></div> })}</div></section>
+        <DispersionCard rounds={used} filter={f} />
         <section><h2>Stats</h2>{(f.category || f.lie || f.club || f.min !== null || f.max !== null) && <p className="hint">These count whole holes, so only the course and date filters apply.</p>}<StatList stats={computeStats(used.flatMap((r) => r.holes), expected, settings)} /></section>
       </>}
     </main>

@@ -71,7 +71,8 @@ export default function CourseMap(p: CourseMapProps) {
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [photoFailed, setPhotoFailed] = useState(false)
-  const pad: Required<PaddingOptions> = { top: 24, right: 24, bottom: 24, left: 24, ...p.padding }
+  const moved = useRef(false)
+  const pad: Required<PaddingOptions> = { top: 34, right: 26, bottom: 34, left: 26, ...p.padding }
 
   useEffect(() => {
     let m: GlMap
@@ -97,6 +98,9 @@ export default function CourseMap(p: CourseMapProps) {
     map.current = m
     m.touchZoomRotate.enableRotation()
     m.on('load', () => setReady(true))
+    // Panels below the map change height, so refit unless the player has moved the map
+    m.on('movestart', (e) => { if ((e as { originalEvent?: Event }).originalEvent) moved.current = true })
+    m.on('resize', () => { if (!moved.current && now.current.view.points.length) m.jumpTo(camera(m, now.current.view, pad)) })
     m.on('error', (e) => { if ((e as { sourceId?: string }).sourceId === 'photo') setPhotoFailed(true) })
     m.on('click', (e) => {
       const hit = m.queryRenderedFeatures(e.point, { layers: ['shapes'] }).sort((a, b) => Number(b.properties.sort) - Number(a.properties.sort))[0]
@@ -125,6 +129,7 @@ export default function CourseMap(p: CourseMapProps) {
 
   useEffect(() => {
     if (!ready || !p.view.points.length) return
+    moved.current = false
     map.current!.jumpTo(camera(map.current!, p.view, pad))
   }, [ready, p.view.key])
 

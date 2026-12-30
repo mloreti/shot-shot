@@ -97,18 +97,19 @@ export const ensureTeeShot = (hole: Hole, d: ShotDb = db) =>
 export type ShotPatch = Partial<Pick<Shot, 'club' | 'penaltyStrokes' | 'gimme' | 'shortSided' | 'missRightYd' | 'missLongYd' | 'startLie' | 'startDistance' | 'target' | 'finish'>>
 const withUnit = (p: ShotPatch) => (p.startLie ? { ...p, startUnit: unitFor(p.startLie) } : p)
 
-/** Saves the current shot and starts the next one where it finished. */
-export const nextShot = (hole: Hole, shot: Shot, patch: ShotPatch, lie: Lie, distance: number, d: ShotDb = db) =>
+/** Saves the current shot and starts the next one where it finished. `tee` records where the hole started on the map. */
+export const nextShot = (hole: Hole, shot: Shot, patch: ShotPatch, lie: Lie, distance: number, d: ShotDb = db, tee?: LatLng) =>
   change(hole.roundId, async () => {
+    if (tee) await d.holes.update(hole.id, { tee })
     await d.shots.update(shot.id, withUnit(patch))
     await d.shots.add(newShot(hole, shot.order + 1, lie, distance))
   }, d)
 
 /** The current shot went in (or was conceded). */
-export const holeOut = (hole: Hole, shot: Shot, patch: ShotPatch, d: ShotDb = db) =>
+export const holeOut = (hole: Hole, shot: Shot, patch: ShotPatch, d: ShotDb = db, tee?: LatLng) =>
   change(hole.roundId, async () => {
     await d.shots.update(shot.id, withUnit(patch))
-    await d.holes.update(hole.id, { status: 'holed', pickupScore: null })
+    await d.holes.update(hole.id, { status: 'holed', pickupScore: null, ...(tee && { tee }) })
     await advance(d, hole)
   }, d)
 

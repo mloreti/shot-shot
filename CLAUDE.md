@@ -26,8 +26,8 @@ of truth, including the scope of each phase.
 
 ## Stack
 
-React, strict TypeScript, Vite, vite-plugin-pwa, Dexie, Vitest, Playwright.
-MapLibre GL arrives in Phase 2.
+React, strict TypeScript, Vite, vite-plugin-pwa, Dexie, MapLibre GL (loaded only
+when a map opens), Vitest, Playwright.
 
 - `npm test` logic, `npm run e2e` browser tests (builds first), `npm run typecheck`
 - `src/domain` pure logic, `src/actions.ts` every change to a round (undoable),
@@ -40,6 +40,11 @@ MapLibre GL arrives in Phase 2.
   left out of strokes gained and stats.
 - "Short-sided" is an optional flag on approaches that miss the green.
 - The repo is public: keep the owner's personal details out of it.
+- Map sources, terms and measuring rules: `docs/map-sources.md`. The photo layer
+  is online only: never cache its tiles.
+- A course (holes, lines, shapes) is one record in `courses`. Rounds link to it by id.
+- A typed distance beats the map: correcting one clears the old map position.
+- Real courses the owner plays stay out of the repo. Tests use made-up layouts.
 - Phase 2: the owner's first course was recently rebuilt, so check the age of
   map and satellite data before trusting it.
 

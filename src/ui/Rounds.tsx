@@ -79,13 +79,17 @@ export function Home() {
 }
 
 export function NewRound() {
-  const { rounds } = useData()
+  const { rounds, courses } = useData()
   const real = rounds.filter((r) => !r.round.isSample).sort(byNewest)
   const last = real[0]?.round
   const [date, setDate] = useState(localDate())
   const [course, setCourse] = useState(last?.course ?? '')
   const [tees, setTees] = useState(last?.tees ?? '')
-  const [holes, setHoles] = useState('1-18')
+  const mapFor = (name: string) => courses.find((c) => c.name.trim().toLowerCase() === name.trim().toLowerCase())
+  const map = mapFor(course)
+  const nine = map?.holes.length === 9
+  const [picked, setHoles] = useState<string | null>(null)
+  const holes = picked ?? (nine ? '1-9' : '1-18')
   const [busy, setBusy] = useState(false)
   const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))]
   return (
@@ -97,16 +101,16 @@ export function NewRound() {
         if (busy) return
         setBusy(true)
         const [a, b] = holes.split('-').map(Number) as [number, number]
-        const id = await act.createRound({ date, course, tees, notes: '', first: a, count: b - a + 1 })
+        const id = await act.createRound({ date, course, tees, notes: '', first: a, count: b - a + 1, map })
         location.replace(`#/play/${id}`)
       }}>
         <label>Course<input required list="courses" value={course} onChange={(e) => setCourse(e.target.value)} autoComplete="off" /></label>
-        <datalist id="courses">{uniq(real.map((r) => r.round.course)).map((c) => <option key={c} value={c} />)}</datalist>
+        <datalist id="courses">{uniq([...courses.map((c) => c.name), ...real.map((r) => r.round.course)]).map((c) => <option key={c} value={c} />)}</datalist>
         <label>Tees<input list="tees" value={tees} onChange={(e) => setTees(e.target.value)} autoComplete="off" /></label>
         <datalist id="tees">{uniq(real.map((r) => r.round.tees)).map((c) => <option key={c} value={c} />)}</datalist>
         <label>Date<input type="date" required max={localDate()} value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <Seg label="Holes" value={holes} options={[['1-18', '18 holes'], ['1-9', 'Front 9'], ['10-18', 'Back 9']]} onChange={setHoles} />
-        <p className="hint">Pars and yardages fill in by themselves the next time you play the same course and tees.</p>
+        <Seg label="Holes" value={holes} options={nine ? [['1-9', '9 holes'], ['1-18', '18, twice around']] : [['1-18', '18 holes'], ['1-9', 'Front 9'], ['10-18', 'Back 9']]} onChange={setHoles} />
+        <p className="hint">{map ? 'This course has a map, so you can tap where each shot finished.' : 'Pars and yardages fill in by themselves the next time you play the same course and tees.'}</p>
         <button className="primary" disabled={busy}>Start entering</button>
       </form>
     </main>
@@ -155,6 +159,7 @@ export function RoundView({ data }: { data: RoundData }) {
 }
 
 function Details({ data: { round }, onClose }: { data: RoundData; onClose: () => void }) {
+  const { courses } = useData()
   const [r, set] = useState({ course: round.course, tees: round.tees, date: round.date, notes: round.notes })
   return (
     <Sheet title="Round details" onClose={onClose}>
@@ -162,7 +167,7 @@ function Details({ data: { round }, onClose }: { data: RoundData; onClose: () =>
       <label>Tees<input value={r.tees} onChange={(e) => set({ ...r, tees: e.target.value })} /></label>
       <label>Date<input type="date" value={r.date} onChange={(e) => set({ ...r, date: e.target.value })} /></label>
       <label>Notes<textarea rows={4} value={r.notes} onChange={(e) => set({ ...r, notes: e.target.value })} /></label>
-      <button className="primary" disabled={!r.date} onClick={async () => { await db.rounds.update(round.id, r); onClose() }}>Save</button>
+      <button className="primary" disabled={!r.date} onClick={async () => { await db.rounds.update(round.id, { ...r, courseId: courses.find((c) => c.name.trim().toLowerCase() === r.course.trim().toLowerCase())?.id ?? null }); onClose() }}>Save</button>
     </Sheet>
   )
 }
