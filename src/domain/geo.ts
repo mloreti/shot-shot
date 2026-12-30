@@ -11,6 +11,20 @@ export const distanceYd = (a: LatLng, b: LatLng) => { const p = toXY(a, b); retu
 export const bearing = (a: LatLng, b: LatLng) => { const p = toXY(a, b); return ((Math.atan2(p.x, p.y) * 180) / Math.PI + 360) % 360 }
 export const lengthYd = (line: LatLng[]) => line.slice(1).reduce((n, p, i) => n + distanceYd(line[i]!, p), 0)
 
+/** Evenly spaced points along a line */
+export function along(line: LatLng[], count: number): LatLng[] {
+  const total = lengthYd(line)
+  return Array.from({ length: count }, (_, i) => {
+    let left = (total * i) / (count - 1)
+    for (let k = 1; k < line.length; k++) {
+      const a = line[k - 1]!, b = line[k]!, d = distanceYd(a, b)
+      if (left <= d && d > 0) return { lat: a.lat + ((b.lat - a.lat) * left) / d, lng: a.lng + ((b.lng - a.lng) * left) / d }
+      left -= d
+    }
+    return line[line.length - 1]!
+  })
+}
+
 /** Miss measured along and across the line from start to target, whichever way it points. */
 export function missFrom(start: LatLng, target: LatLng, finish: LatLng): { missRightYd: number; missLongYd: number } | null {
   const t = toXY(start, target), f = toXY(start, finish)
@@ -55,7 +69,7 @@ export function orientLine(line: LatLng[], greens: LatLng[][]): { line: LatLng[]
   if (!greens.length) return { line, sure: false }
   const near = (p: LatLng) => Math.min(...greens.map((g) => distanceToShapeYd(p, g)))
   const first = near(line[0]!), last = near(line[line.length - 1]!)
-  return { line: first < last ? [...line].reverse() : line, sure: Math.min(first, last) < 15 && Math.max(first, last) > 25 }
+  return { line: first < last ? [...line].reverse() : line, sure: (Math.min(first, last) === 0 && Math.max(first, last) > 5) || (Math.min(first, last) < 15 && Math.max(first, last) > 25) }
 }
 
 /** Holes 10 to 18 on a nine-hole course are the same nine again. */
@@ -68,10 +82,13 @@ export const greenOf = (c: Course, h: CourseHole): Feature | undefined => {
   const pool = own.length ? own : end ? greens.filter((g) => distanceToShapeYd(end, g.ring) < 40) : []
   return end ? [...pool].sort((a, b) => distanceToShapeYd(end, a.ring) - distanceToShapeYd(end, b.ring))[0] : pool[0]
 }
-/** Middle of the green, or the end of the playing line if the green is not drawn */
+/** Middle of the green, or the end of the playing line if the green is not drawn or is shared */
 export const greenCenter = (c: Course, h: CourseHole): LatLng | null => {
-  const g = greenOf(c, h)
-  return g ? centroid(g.ring) : h.line?.[h.line.length - 1] ?? null
+  const g = greenOf(c, h), end = h.line?.[h.line.length - 1] ?? null
+  if (!g) return end
+  const mid = centroid(g.ring)
+  // On a green shared by two holes, the middle belongs to neither
+  return end && inside(end, g.ring) && distanceYd(end, mid) > 20 ? end : mid
 }
 /** Card yardage if known, otherwise measured along the playing line */
 export const holeYardage = (h: CourseHole): number | null => h.yardageYd ?? (h.line ? Math.round(lengthYd(h.line)) : null)
