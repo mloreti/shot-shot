@@ -17,7 +17,7 @@ export function sampleRounds(count = 8, today = new Date()): RoundData[] {
     const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
     const id = `sample-${n}`
     const holes = PARS.map((par, i): HoleData => {
-      const hole: Hole = { id: `${id}-h${i + 1}`, roundId: id, number: i + 1, par, yardageYd: YARDS[i]!, status: 'holed', pickupScore: null }
+      const hole: Hole = { id: `${id}-h${i + 1}`, roundId: id, number: i + 1, par, yardageYd: YARDS[i]!, status: 'holed', pickupScore: null, tee: null, pin: null }
       const shots: HoleData['shots'] = []
       let lie: Lie = 'tee'
       let d = YARDS[i]!
@@ -48,6 +48,6 @@ export function sampleRounds(count = 8, today = new Date()): RoundData[] {
       return { hole, shots }
     })
     const at = day.toISOString()
-    return { round: { id, date, course: SAMPLE_COURSE, tees: 'Sample', notes: 'Made-up data', status: 'finished', currentHole: 18, createdAt: at, finishedAt: at, isSample: true }, holes }
+    return { round: { id, date, course: SAMPLE_COURSE, courseId: null, tees: 'Sample', notes: 'Made-up data', status: 'finished', currentHole: 18, createdAt: at, finishedAt: at, isSample: true }, holes }
   })
 }

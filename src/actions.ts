@@ -1,7 +1,8 @@
 /** Every change to a round goes through here, so each one is saved and can be undone. */
 import { db, loadAll, uid, type ShotDb } from './db'
 import { byNewest } from './domain/stats'
-import { unitFor, type Hole, type Lie, type Round, type Shot } from './domain/types'
+import { courseHole, holeYardage, missFrom, startOf, toHole } from './domain/geo'
+import { unitFor, type Course, type Hole, type LatLng, type Lie, type Round, type Shot } from './domain/types'
 
 const UNDO_LIMIT = 60
 
@@ -13,7 +14,7 @@ export function newShot(hole: Hole, order: number, startLie: Lie, startDistance:
 }
 
 export async function createRound(
-  o: { date: string; course: string; tees: string; notes: string; first: number; count: number }, d: ShotDb = db,
+  o: { date: string; course: string; tees: string; notes: string; first: number; count: number; map?: Course | null }, d: ShotDb = db,
 ): Promise<string> {
   const id = uid()
   // Reuse pars and yardages from the last time this course and tee set was played
@@ -21,12 +22,17 @@ export async function createRound(
   const past = (await loadAll(d)).filter((r) => !r.round.isSample && same(r.round.course, o.course) && same(r.round.tees, o.tees)).sort(byNewest)
   const known = (n: number) => past.flatMap((r) => r.holes).find((h) => h.hole.number === n && h.hole.yardageYd !== null)?.hole
   const round: Round = {
-    id, date: o.date, course: o.course.trim(), tees: o.tees.trim(), notes: o.notes, status: 'active',
+    id, date: o.date, course: o.course.trim(), courseId: o.map?.id ?? null, tees: o.tees.trim(), notes: o.notes, status: 'active',
     currentHole: o.first, createdAt: new Date().toISOString(), finishedAt: null, isSample: false,
   }
   const holes = Array.from({ length: o.count }, (_, i): Hole => {
-    const k = known(o.first + i)
-    return { id: uid(), roundId: id, number: o.first + i, par: k?.par ?? 4, yardageYd: k?.yardageYd ?? null, status: 'open', pickupScore: null }
+    const k = known(o.first + i), m = o.map ? courseHole(o.map, o.first + i) : undefined
+    // The map's yardages belong to one set of tees, so they are only a guess for another
+    const mapYd = m && (!o.map!.tees || same(o.map!.tees, o.tees)) ? holeYardage(m) : null
+    return {
+      id: uid(), roundId: id, number: o.first + i, par: k?.par ?? m?.par ?? 4, yardageYd: k?.yardageYd ?? mapYd, status: 'open', pickupScore: null,
+      tee: null, pin: null,
+    }
   })
   await d.transaction('rw', d.rounds, d.holes, async () => { await d.rounds.add(round); await d.holes.bulkAdd(holes) })
   return id
@@ -88,7 +94,7 @@ export const ensureTeeShot = (hole: Hole, d: ShotDb = db) =>
     }
   })
 
-export type ShotPatch = Partial<Pick<Shot, 'club' | 'penaltyStrokes' | 'gimme' | 'shortSided' | 'missRightYd' | 'missLongYd' | 'startLie' | 'startDistance'>>
+export type ShotPatch = Partial<Pick<Shot, 'club' | 'penaltyStrokes' | 'gimme' | 'shortSided' | 'missRightYd' | 'missLongYd' | 'startLie' | 'startDistance' | 'target' | 'finish'>>
 const withUnit = (p: ShotPatch) => (p.startLie ? { ...p, startUnit: unitFor(p.startLie) } : p)
 
 /** Saves the current shot and starts the next one where it finished. */
@@ -120,8 +126,38 @@ export const reopenHole = (hole: Hole, d: ShotDb = db) =>
 export const editShot = (hole: Hole, shot: Shot, patch: ShotPatch, d: ShotDb = db) =>
   change(hole.roundId, async () => {
     await d.shots.update(shot.id, withUnit(patch))
-    if (shot.order === 1 && patch.startDistance !== undefined && (patch.startLie ?? shot.startLie) === 'tee') {
-      await d.holes.update(hole.id, { yardageYd: patch.startDistance })
+    const lie = patch.startLie ?? shot.startLie, dist = patch.startDistance ?? shot.startDistance
+    if (shot.order === 1) {
+      if (dist !== shot.startDistance && lie === 'tee') await d.holes.update(hole.id, { yardageYd: dist })
+    } else if (dist !== shot.startDistance || lie !== shot.startLie) {
+      // A typed correction beats the map, so the old position no longer holds
+      const before = await d.shots.where({ holeId: hole.id }).filter((s) => s.order === shot.order - 1).first()
+      if (before?.finish) await d.shots.update(before.id, { finish: null })
+    }
+  }, d)
+
+const NO_MISS = { missRightYd: null, missLongYd: null }
+/** The miss that goes with new map positions. A miss entered by hand, without a target on the map, is left alone. */
+const measured = (start: LatLng | null, shot: Shot, finish: LatLng | null) =>
+  !shot.target || shot.penaltyStrokes ? {} : (start && finish && missFrom(start, shot.target, finish)) || NO_MISS
+
+/** Marks where a shot was played from: the tee, or the finish of the shot before. */
+export const placeStart = (hole: Hole, shot: Shot, at: LatLng, d: ShotDb = db) =>
+  change(hole.roundId, async () => {
+    if (shot.order === 1) return void (await d.holes.update(hole.id, { tee: at }))
+    const shots = await holeShots(d, hole.id)
+    const before = shots.find((s) => s.order === shot.order - 1)
+    if (before) await d.shots.update(before.id, { finish: at, ...measured(startOf(hole, shots, before.order), before, at) })
+  }, d)
+
+/** Sets the day's pin. Shots placed on the map get new distances; typed ones and the tee shot's yardage stay. */
+export const placePin = (hole: Hole, pin: LatLng, d: ShotDb = db) =>
+  change(hole.roundId, async () => {
+    await d.holes.update(hole.id, { pin })
+    const shots = await holeShots(d, hole.id)
+    for (const s of shots) {
+      const at = s.order > 1 ? startOf(hole, shots, s.order) : null
+      if (at) await d.shots.update(s.id, { startDistance: toHole(at, pin, s.startLie) })
     }
   }, d)
 
@@ -132,14 +168,21 @@ async function renumber(d: ShotDb, holeId: string) {
 
 export const deleteShot = (hole: Hole, shot: Shot, d: ShotDb = db) =>
   change(hole.roundId, async () => {
+    const shots = await holeShots(d, hole.id)
+    const before = shots.find((s) => s.order === shot.order - 1)
+    const from = before && startOf(hole, shots, before.order)
     await d.shots.delete(shot.id)
+    // The shot before now ends where the deleted one did
+    if (before?.finish) await d.shots.update(before.id, { finish: shot.finish, ...measured(from ?? null, before, shot.finish) })
     await renumber(d, hole.id)
   }, d)
 
 /** Adds a forgotten shot after this one. */
 export const insertAfter = (hole: Hole, shot: Shot, lie: Lie, distance: number, d: ShotDb = db) =>
   change(hole.roundId, async () => {
-    await d.shots.add(newShot(hole, shot.order + 0.5, lie, distance))
+    // Nobody has said where this shot started, so the map position moves to the shot that ended there
+    await d.shots.add({ ...newShot(hole, shot.order + 0.5, lie, distance), finish: shot.finish })
+    if (shot.finish) await d.shots.update(shot.id, { finish: null, ...measured(null, shot, null) })
     await renumber(d, hole.id)
   }, d)
 

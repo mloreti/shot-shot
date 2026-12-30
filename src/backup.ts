@@ -1,21 +1,21 @@
-import { db, type ShotDb } from './db'
+import { db, holeV2, roundV2, type ShotDb } from './db'
 import type { Expected } from './domain/benchmark'
 import { parseBenchmark } from './domain/benchmark'
 import { scoreRound } from './domain/stats'
-import { CATEGORY_LABEL, LIES, unitFor, type Club, type Hole, type RoundData, type Round, type Settings, type Shot } from './domain/types'
+import { CATEGORY_LABEL, FEATURE_KINDS, LIES, unitFor, type Club, type Course, type Hole, type LatLng, type RoundData, type Round, type Settings, type Shot } from './domain/types'
 
 export interface Backup {
   app: 'shot-shot'
-  formatVersion: 1
+  formatVersion: 2
   exportedAt: string
-  rounds: Round[]; holes: Hole[]; shots: Shot[]; clubs: Club[]; settings: Settings[]
+  rounds: Round[]; holes: Hole[]; shots: Shot[]; clubs: Club[]; settings: Settings[]; courses: Course[]
 }
 
 export const makeBackup = (d: ShotDb = db): Promise<Backup> =>
-  d.transaction('r', d.rounds, d.holes, d.shots, d.clubs, d.settings, async () => ({
-    app: 'shot-shot' as const, formatVersion: 1 as const, exportedAt: new Date().toISOString(),
+  d.transaction('r', [d.rounds, d.holes, d.shots, d.clubs, d.settings, d.courses], async () => ({
+    app: 'shot-shot' as const, formatVersion: 2 as const, exportedAt: new Date().toISOString(),
     rounds: await d.rounds.toArray(), holes: await d.holes.toArray(), shots: await d.shots.toArray(),
-    clubs: await d.clubs.toArray(), settings: await d.settings.toArray(),
+    clubs: await d.clubs.toArray(), settings: await d.settings.toArray(), courses: await d.courses.toArray(),
   }))
 
 /** Checks a file fully before anything on the phone is touched. */
@@ -23,9 +23,11 @@ export function parseBackup(text: string): Backup {
   let b: Backup
   try { b = JSON.parse(text) as Backup } catch { throw new Error('This file is not a Shot Shot backup.') }
   if (b?.app !== 'shot-shot') throw new Error('This file is not a Shot Shot backup.')
-  if (b.formatVersion !== 1) throw new Error('This backup was made by a newer version of the app.')
+  const version: number = b.formatVersion
+  if (version !== 1 && version !== 2) throw new Error('This backup was made by a newer version of the app.')
   const bad = (what: string): never => { throw new Error(`The backup is damaged: ${what}. Nothing was changed.`) }
-  for (const k of ['rounds', 'holes', 'shots', 'clubs', 'settings'] as const) {
+  if (version === 1) b.courses = []
+  for (const k of ['rounds', 'holes', 'shots', 'clubs', 'settings', 'courses'] as const) {
     if (!Array.isArray(b[k])) bad(`${k} missing`)
     if (b[k].some((x) => typeof x?.id !== 'string')) bad(`${k} without an id`)
     if (new Set(b[k].map((x) => x.id)).size !== b[k].length) bad(`repeated ${k}`)
@@ -38,15 +40,21 @@ export function parseBackup(text: string): Backup {
   if (b.shots.some((s) => holes.get(s.holeId)?.roundId !== s.roundId || !LIES.includes(s.startLie) || !num(s.order) || !num(s.startDistance) || !num(s.penaltyStrokes) || s.startUnit !== unitFor(s.startLie))) bad('a shot is incomplete')
   if (b.settings.length !== 1 || b.settings[0]!.id !== 'settings' || !num(b.settings[0]!.targetHandicap) || !num(b.settings[0]!.shortGameCutoffYd)) bad('settings')
   if (b.settings[0]!.benchmarkCsv) parseBenchmark(b.settings[0]!.benchmarkCsv)
-  return b
+  const at = (p: unknown) => num((p as LatLng)?.lat) && num((p as LatLng)?.lng)
+  const maybeAt = (p: unknown) => p === null || p === undefined || at(p)
+  if (b.holes.some((h) => !maybeAt(h.tee) || !maybeAt(h.pin)) || b.shots.some((s) => !maybeAt(s.target) || !maybeAt(s.finish))) bad('a map position is wrong')
+  if (b.courses.some((c) => typeof c.name !== 'string' || !at(c.center) || !Array.isArray(c.holes) || !Array.isArray(c.features)
+    || c.holes.some((h) => !num(h.number) || !num(h.par) || (h.line !== null && !(Array.isArray(h.line) && h.line.length > 1 && h.line.every(at))))
+    || c.features.some((f) => !FEATURE_KINDS.includes(f.kind) || !Array.isArray(f.ring) || f.ring.length < 3 || !f.ring.every(at)))) bad('a course is incomplete')
+  return version === 2 ? b : { ...b, formatVersion: 2, rounds: b.rounds.map(roundV2), holes: b.holes.map(holeV2) }
 }
 
 /** Replaces everything on this device with the backup, or changes nothing if it fails. */
 export async function restoreBackup(b: Backup, d: ShotDb = db) {
-  await d.transaction('rw', [d.rounds, d.holes, d.shots, d.clubs, d.settings, d.undo], async () => {
-    for (const t of [d.rounds, d.holes, d.shots, d.clubs, d.settings, d.undo]) await t.clear()
+  await d.transaction('rw', [d.rounds, d.holes, d.shots, d.clubs, d.settings, d.courses, d.undo], async () => {
+    for (const t of [d.rounds, d.holes, d.shots, d.clubs, d.settings, d.courses, d.undo]) await t.clear()
     await d.rounds.bulkAdd(b.rounds); await d.holes.bulkAdd(b.holes); await d.shots.bulkAdd(b.shots)
-    await d.clubs.bulkAdd(b.clubs); await d.settings.bulkAdd(b.settings)
+    await d.clubs.bulkAdd(b.clubs); await d.settings.bulkAdd(b.settings); await d.courses.bulkAdd(b.courses)
   })
 }
 

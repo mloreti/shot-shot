@@ -17,6 +17,8 @@ export interface Round {
   /** Local calendar date, YYYY-MM-DD */
   date: string
   course: string
+  /** The mapped course, if there is one */
+  courseId: string | null
   tees: string
   notes: string
   status: 'active' | 'finished'
@@ -36,6 +38,10 @@ export interface Hole {
   status: 'open' | 'holed' | 'pickup'
   /** Only for a pickup: the score taken for the hole */
   pickupScore: number | null
+  /** Where the tee shot was played from. Later shots start where the one before finished. */
+  tee: LatLng | null
+  /** The day's pin. Null means the middle of the green. */
+  pin: LatLng | null
 }
 
 export interface Shot {
@@ -58,6 +64,7 @@ export interface Shot {
   /** Miss from target. Long is positive, short is negative. */
   missLongYd: number | null
   target: LatLng | null
+  /** Where the next shot is played from, which after a penalty is the drop */
   finish: LatLng | null
 }
 
@@ -84,3 +91,29 @@ export interface HoleData { hole: Hole; shots: Shot[] }
 export interface RoundData { round: Round; holes: HoleData[] }
 
 export const unitFor = (lie: Lie): Unit => (lie === 'green' ? 'ft' : 'yd')
+
+export const FEATURE_KINDS = ['tee', 'fairway', 'green', 'bunker', 'water', 'rough', 'trees', 'ob'] as const
+export type FeatureKind = (typeof FEATURE_KINDS)[number]
+export type MapSource = 'drawn' | 'osm'
+
+/** A closed shape. The last point joins the first and is not repeated. */
+export interface Feature { id: string; kind: FeatureKind; hole: number | null; ring: LatLng[]; source: MapSource }
+export interface CourseHole {
+  number: number
+  par: number
+  yardageYd: number | null
+  /** Playing line from tee to green, or null if not mapped */
+  line: LatLng[] | null
+}
+export interface Course {
+  id: string
+  name: string
+  /** The tee set the yardages belong to. Blank if not said. */
+  tees: string
+  center: LatLng
+  holes: CourseHole[]
+  features: Feature[]
+  osmImportedAt: string | null
+  createdAt: string
+  updatedAt: string
+}

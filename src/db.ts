@@ -1,6 +1,10 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { DEFAULT_SETTINGS, type Club, type Hole, type RoundData, type HoleData, type Round, type Settings, type Shot } from './domain/types'
+import { DEFAULT_SETTINGS, type Club, type Course, type Hole, type RoundData, type HoleData, type Round, type Settings, type Shot } from './domain/types'
 import { sortShots } from './domain/sg'
+
+/** Version 1 rounds and holes, from before courses had maps */
+export const roundV2 = (r: Round): Round => ({ ...r, courseId: r.courseId ?? null })
+export const holeV2 = (h: Hole): Hole => ({ ...h, tee: h.tee ?? null, pin: h.pin ?? null })
 
 export interface UndoEntry { id: number; roundId: string; currentHole: number; holes: Hole[]; shots: Shot[] }
 export interface Meta { key: string; value: string }
@@ -12,6 +16,7 @@ export class ShotDb extends Dexie {
   shots!: EntityTable<Shot, 'id'>
   clubs!: EntityTable<Club, 'id'>
   settings!: EntityTable<Settings, 'id'>
+  courses!: EntityTable<Course, 'id'>
   /** Device-only: never part of a backup */
   undo!: EntityTable<UndoEntry, 'id'>
   meta!: EntityTable<Meta, 'key'>
@@ -20,6 +25,11 @@ export class ShotDb extends Dexie {
     this.version(1).stores({
       rounds: 'id, date', holes: 'id, roundId', shots: 'id, roundId, holeId',
       clubs: 'id, sort', settings: 'id', undo: '++id, roundId', meta: 'key',
+    })
+    this.version(2).stores({ courses: 'id' }).upgrade(async (tx) => {
+      await tx.table<Round>('rounds').toCollection().modify((r, ref) => { ref.value = roundV2(r) })
+      await tx.table<Hole>('holes').toCollection().modify((h, ref) => { ref.value = holeV2(h) })
+      await tx.table<UndoEntry>('undo').toCollection().modify((u) => { u.holes = u.holes.map(holeV2) })
     })
     this.on('populate', () => {
       const names = ['Driver', '3 wood', '5 wood', 'Hybrid', '4 iron', '5 iron', '6 iron', '7 iron', '8 iron', '9 iron', 'PW', 'GW', 'SW', 'LW', 'Putter']
@@ -57,4 +67,12 @@ export async function deleteRounds(ids: string[], d: ShotDb = db) {
 }
 export async function deleteSample(d: ShotDb = db) {
   await deleteRounds((await d.rounds.filter((r) => r.isSample).toArray()).map((r) => r.id), d)
+}
+
+/** Removes the map. Rounds played there keep their shots. */
+export async function deleteCourse(id: string, d: ShotDb = db) {
+  await d.transaction('rw', d.courses, d.rounds, async () => {
+    await d.courses.delete(id)
+    await d.rounds.filter((r) => r.courseId === id).modify({ courseId: null })
+  })
 }
