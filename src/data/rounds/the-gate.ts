@@ -26,19 +26,19 @@ export interface StoryHole { number: number; par: number; /** Drawn on the green
 const putts = (...ft: number[]): StoryShot[] => ft.map((distance) => ({ lie: 'green', distance, what: 'Putt' }))
 
 export const HOLES: StoryHole[] = [
-  { number: 1, par: 4, pin: [26.17529, -81.69314], note: 'A stress-free opener: green in regulation, then two putts from 18 feet, uphill.', shots: [
+  { number: 1, par: 4, pin: [26.17529, -81.69314], note: 'Drive in the rough, then 130 yards to 18 feet and two putts, the first one uphill.', shots: [
     { lie: 'tee', distance: 372, what: 'Driver', at: [26.17512, -81.68975] },
-    { lie: 'fairway', distance: 130, what: 'Approach', at: [26.17503, -81.69199], guess: true, finish: 'on' },
+    { lie: 'rough', distance: 130, what: 'Approach', at: [26.17503, -81.69199], finish: 'on' },
     ...putts(18, 1)] },
-  { number: 2, par: 4, pin: [26.17783, -81.69465], note: 'The one wedge that behaved: 56 yards to 20 feet.', shots: [
+  { number: 2, par: 4, pin: [26.17783, -81.69465], note: 'The one wedge that behaved: 56 yards from the rough to 20 feet.', shots: [
     { lie: 'tee', distance: 287, what: 'Driver', at: [26.1756, -81.69379] },
-    { lie: 'rough', distance: 56, what: 'Wedge', at: [26.17741, -81.69444], guess: true, finish: 'on' },
+    { lie: 'rough', distance: 56, what: 'Wedge', at: [26.17741, -81.69444], finish: 'on' },
     ...putts(20, 1)] },
-  { number: 3, par: 5, pin: [26.18356, -81.69529], note: 'The long approach missed right, and a chunked chip left 40 feet. Two good putts kept it to a bogey.', shots: [
-    { lie: 'tee', distance: 575, what: 'Driver', at: [26.17872, -81.69531] },
-    { lie: 'fairway', distance: 352, what: 'Layup', at: [26.18055, -81.69522], guess: true },
-    { lie: 'fairway', distance: 218, what: 'Approach', at: [26.18179, -81.69497], guess: true, finish: 'short', result: 'Missed right' },
-    { lie: 'rough', distance: 15, what: 'Chip, chunked', at: [26.1835, -81.69511], guess: true },
+  { number: 3, par: 5, pin: [26.18357, -81.69526], note: 'Fairway, a 170-yard layup, then a long one to a flag at the very back. It missed right, and a chunked chip left 40 feet. Two good putts kept it to a bogey.', shots: [
+    { lie: 'tee', distance: 595, what: 'Driver', at: [26.17872, -81.69531] },
+    { lie: 'fairway', distance: 372, what: 'Layup', at: [26.18055, -81.69522] },
+    { lie: 'rough', distance: 218, what: 'Approach', at: [26.18193, -81.69498], guess: true, finish: 'short', result: 'Missed right' },
+    { lie: 'rough', distance: 15, what: 'Chip, chunked', at: [26.1835, -81.69515], guess: true },
     ...putts(40, 2)] },
   { number: 4, par: 3, pin: [26.18247, -81.69434], note: 'Pitching wedge, long and left. The chip came up 25 feet away.', shots: [
     { lie: 'tee', distance: 145, what: 'Pitching wedge', at: [26.18367, -81.69455], finish: 'long', result: 'Missed long left' },

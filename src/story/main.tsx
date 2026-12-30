@@ -97,7 +97,7 @@ function Story() {
       <div className="wrap"><section>
         <h2>Hole by hole</h2>
         <p className="key"><span><i className="up" />Gained strokes</span><span><i className="down" />Lost strokes</span><span><i />About even</span><span><i className="dots" />Walked, by GPS watch</span></p>
-        <p className="hint">“130 in” is the yardage the player had to the flag. Drive and layup lengths come from the watch.</p>
+        <p className="hint">“130 in” is the yardage the player had to the flag. Drive lengths come from the watch.</p>
         <div className="holes">{round.map((h) => <HoleCard key={h.hole.number} h={h} />)}</div>
       </section></div>
       <div className="wrap cols">
@@ -107,9 +107,10 @@ function Story() {
           <p><b>Putting was steady.</b> No three-putts. Most of what it lost came from {NAMES[ten]} missed 10-footers.</p>
         </section><Watch /></div>
         <section className="how"><h2>How this was worked out</h2>
-          <p>Drives and layups come from where the watch stopped. It rode in the bag, so expect them to be several yards off. Yardages into greens, chips and putts come from the player’s recap.</p>
-          <p>Flag positions weren’t recorded. Each flag is drawn on the green where it matches the player’s yardage. Dashed lines and hollow dots were placed from the recap.</p>
+          <p>Drives come from where the watch stopped. It rode in the bag, so expect them to be several yards off. The layup, yardages into greens, chips and putts come from the player’s recap.</p>
+          <p>Flag positions weren’t recorded. Apart from hole 3, each flag is drawn on the green where it matches the player’s yardage. Dashed lines and hollow dots were placed from the recap.</p>
           <p>* The lie or chip length wasn’t recorded. Lies were read from the map or assumed, and chips were set at 15 yards. The total barely depends on this, but the split between approach and short game could move by about 0.8.</p>
+          <p>On hole 3 the flag was at the very back, so it is drawn there. The map makes that approach about 202 yards. The player had 218, which is used here.</p>
           <p>Strokes gained compares each shot with the Tour averages in Mark Broadie’s <cite>Every Shot Counts</cite>. The scratch comparison is this site’s own estimate. Nine holes is a small sample.</p>
           <p>Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.</p>
           <p><a href="../">Shot Shot</a></p>
