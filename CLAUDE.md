@@ -2,7 +2,7 @@
 
 Personal golf analytics PWA: shows where strokes are lost and what to
 practice. Rounds are entered after play, on a phone. `SPEC.md` is the source
-of truth; it is currently incomplete, so ask rather than guess at the gaps.
+of truth, including the scope of each phase.
 
 ## Working rules
 
@@ -20,7 +20,9 @@ of truth; it is currently incomplete, so ask rather than guess at the gaps.
 - For every completed hole, total SG = expected(first shot) - hole score.
 - Yards off the green, feet on it. Keep units explicit in field names.
 - Dexie schema changes always get a new version and a migration.
-- No backend or login. The app must work offline once installed.
+- Changing the benchmark recalculates all past rounds: SG is derived, not stored.
+- The target-handicap baseline is always labeled "estimated".
+- No backend or login. Hosted on GitHub Pages. The app must work offline once installed.
 
 ## Stack
 
