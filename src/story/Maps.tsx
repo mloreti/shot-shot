@@ -22,7 +22,7 @@ function legs(h: StoryScore, to: Project) {
       const ft = h.shots.find((x) => x.lie === 'green')!.distance, d = Math.hypot(pin.x - a.x, pin.y - a.y) || 1, k = ((h.hole.past ? 1 : -1) * ft) / 3 / d
       b = { x: pin.x + (pin.x - a.x) * k, y: pin.y + (pin.y - a.y) * k }
     }
-    return { a, b, sg: s.sg, said: i > 0 && s.finish ? `${s.distance} in` : null, placed: s.placed, yd: Math.hypot(b.x - a.x, b.y - a.y) }
+    return { a, b, sg: s.sg, said: i > 0 && s.finish ? s.distance : null, placed: s.placed, yd: Math.hypot(b.x - a.x, b.y - a.y) }
   })
 }
 
@@ -50,13 +50,13 @@ export function HoleMap({ h }: { h: StoryScore }) {
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, u = H / 100, pin = to(h.pin)
   const mapped = COURSE.features.some((f) => f.kind === 'fairway' && f.hole === h.hole.number) || h.hole.par === 3
   return (
-    <svg className="map" viewBox={`${cx - W / 2} ${cy - H / 2} ${W} ${H}`} role="img" aria-label={`Hole ${h.hole.number}: ${ls.map((l) => l.said ?? `${Math.round(l.yd)} yards`).join(', then ')}`}>
+    <svg className="map" viewBox={`${cx - W / 2} ${cy - H / 2} ${W} ${H}`} role="img" aria-label={`Hole ${h.hole.number}: ${ls.map((l) => `${l.said ?? Math.round(l.yd)} yards`).join(', then ')}`}>
       <Ground to={to} />
       <Walk to={to} w={u * 0.7} />
       {ls.map((l, i) => <line key={i} className={`leg ${tone(l.sg)}`} strokeWidth={u * 0.9} strokeDasharray={l.placed ? `${u * 1.6} ${u * 1.4}` : undefined} x1={l.a.x} y1={l.a.y} x2={l.b.x} y2={l.b.y} />)}
       <g className="flag" strokeWidth={u * 0.6}><line x1={pin.x} y1={pin.y} x2={pin.x} y2={pin.y - u * 7} /><path d={`M${pin.x} ${pin.y - u * 7}l${u * 4} ${u * 1.5}l${-u * 4} ${u * 1.5}z`} /></g>
       {ls.map((l, i) => <circle key={i} className={h.shots[i]!.placed ? 'ball placed' : 'ball'} strokeWidth={u * 0.7} cx={l.a.x} cy={l.a.y} r={u * 1.5} />)}
-      {ls.map((l, i) => l.yd > H * 0.13 && <text key={i} className="yd" fontSize={u * 4.6} strokeWidth={u * 1.3} x={(l.a.x + l.b.x) / 2 + u * 2.6} y={(l.a.y + l.b.y) / 2 + u * 1.5}>{l.said ?? `${Math.round(l.yd)} yd`}</text>)}
+      {ls.map((l, i) => l.yd > H * 0.13 && <text key={i} className="yd" fontSize={u * 4.6} strokeWidth={u * 1.3} x={(l.a.x + l.b.x) / 2 + u * 2.6} y={(l.a.y + l.b.y) / 2 + u * 1.5}>{l.said ?? Math.round(l.yd)} yd</text>)}
       {!mapped && <text className="unmapped" fontSize={u * 3.5} x={cx - W / 2 + u * 4} y={cy + H / 2 - u * 4}>Fairway not mapped yet</text>}
     </svg>
   )

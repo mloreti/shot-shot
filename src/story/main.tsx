@@ -97,7 +97,7 @@ function Story() {
       <div className="wrap"><section>
         <h2>Hole by hole</h2>
         <p className="key"><span><i className="up" />Gained strokes</span><span><i className="down" />Lost strokes</span><span><i />About even</span><span><i className="dots" />Walked, by GPS watch</span></p>
-        <p className="hint">“130 in” is the yardage the player had to the flag. Drive lengths come from the watch.</p>
+        <p className="hint">On approaches, the map shows the yards the player had to the flag. Drive lengths come from the watch.</p>
         <div className="holes">{round.map((h) => <HoleCard key={h.hole.number} h={h} />)}</div>
       </section></div>
       <div className="wrap cols">
