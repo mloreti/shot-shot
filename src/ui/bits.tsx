@@ -4,6 +4,7 @@ import { db } from '../db'
 import type { Rate } from '../domain/stats'
 import type { Shot } from '../domain/types'
 import { LIE_LABEL } from '../domain/types'
+import { Icon } from './Icon'
 
 export const signed = (n: number, digits = 2) => {
   const s = Math.abs(n).toFixed(digits)
@@ -21,7 +22,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return (
     <dialog ref={ref} className="sheet" aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }}>
       <div className="sheet-in">
-        <header><h2>{title}</h2><button className="plain" onClick={onClose}>Close</button></header>
+        <header><h2>{title}</h2><button className="round" aria-label="Close" onClick={onClose}><Icon name="close" size={20} /></button></header>
         {children}
       </div>
     </dialog>
@@ -42,12 +43,20 @@ export function SgBar({ value, max }: { value: number; max: number }) {
   return <div className="sgbar" aria-hidden><i className={value >= 0 ? 'gain' : 'loss'} style={{ width: `${w}%`, [value >= 0 ? 'left' : 'right']: '50%' }} /></div>
 }
 
+/** Strokes gained with a direction mark, so the meaning never rests on color alone */
+export const Sg = ({ value, digits = 2 }: { value: number; digits?: number }) => {
+  const text = signed(value, digits)
+  const dir = /^[+−]/.test(text) ? (value > 0 ? 'up' : 'dn') : 'flat'
+  return <span className={`sg ${dir}`}><i aria-hidden />{text}</span>
+}
+export const Back = ({ href, children }: { href: string; children: ReactNode }) => <a className="back" href={href}><Icon name="back" size={20} />{children}</a>
+
 export async function backUpNow() {
   const b = await makeBackup()
   const ok = await saveFile(`shot-shot-backup-${localDate()}.json`, JSON.stringify(b), 'application/json')
   if (ok) await db.meta.delete('backupDue')
 }
 export const BackupReminder = () => (
-  <div className="note warn"><p><b>Back up your rounds.</b> They only exist on this device.</p><button onClick={() => void backUpNow()}>Back up now</button></div>
+  <div className="note act"><p><b>Back up your rounds.</b><small>They only exist on this device.</small></p><button className="small" onClick={() => void backUpNow()}>Back up now</button></div>
 )
-export const SampleNote = () => <p className="note"><b>Sample data.</b> These numbers come from made-up rounds. They stop counting once you finish a real one.</p>
+export const SampleNote = () => <p className="note"><b>Sample data</b><small>Made-up rounds. They stop counting once you finish a real one.</small></p>

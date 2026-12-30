@@ -2,10 +2,13 @@ import { useState } from 'react'
 import * as act from '../actions'
 import { db, deleteRounds, deleteSample } from '../db'
 import { sampleRounds } from '../domain/sample'
-import { holeCheck, holeScore, roundTotals, type ScoredShot } from '../domain/sg'
-import { byNewest, computeStats, extremes, holedCount, scoreRound, sgByCategory, sum } from '../domain/stats'
+import { practiceNext } from '../domain/practice'
+import { holeCheck, roundTotals, type ScoredShot } from '../domain/sg'
+import { analysable, byNewest, computeStats, extremes, holedCount, scoreRound, sgByCategory, sum } from '../domain/stats'
 import { CATEGORIES, CATEGORY_LABEL, type RoundData } from '../domain/types'
-import { BackupReminder, Seg, Sheet, SgBar, from, localDate, showDate, signed, toPar } from './bits'
+import { Back, BackupReminder, Seg, Sg, Sheet, SgBar, from, localDate, showDate, signed, toPar } from './bits'
+import { Icon, Mark } from './Icon'
+import { Scorecard } from './Scorecard'
 import { useData } from './data'
 import { StatList } from './Stats'
 import { missText } from './Miss'
@@ -19,6 +22,30 @@ async function addSample() {
   })
 }
 
+/** The answer to "where am I losing strokes?", before anything else */
+function Overview() {
+  const { rounds, expected, tour, settings, baseline } = useData()
+  const { rounds: base, sample } = analysable(rounds)
+  const used = base.slice(0, 10)
+  const holes = sum(used.map(holedCount))
+  if (!holes) return null
+  const shots = used.flatMap((r) => scoreRound(r, expected, settings.shortGameCutoffYd))
+  const cat = sgByCategory(shots)
+  const per18 = (v: number) => (v * 18) / holes
+  const max = Math.max(...CATEGORIES.map((c) => Math.abs(per18(cat[c].sg))))
+  const top = practiceNext(used, tour, settings.targetHandicap, settings.shortGameCutoffYd).areas[0]
+  return (
+    <>
+      <section className="hero-card">
+        <header><span>{used.length === 1 ? 'Latest round' : `Last ${used.length} rounds`}</span>{sample && <em>Sample data</em>}</header>
+        <div className="big"><b>{signed(per18(sum(shots.map((s) => s.sg))), 1)}</b><span>strokes gained per 18<small>vs {baseline}</small></span></div>
+        <div className="hero-cats">{CATEGORIES.map((c) => <div key={c}><span>{CATEGORY_LABEL[c]}</span><SgBar value={per18(cat[c].sg)} max={max} /><b>{signed(per18(cat[c].sg), 1)}</b></div>)}</div>
+      </section>
+      {top && top.lostPer18 > 0 && <a className="card focus" href="#/practice"><span><small>Practice next</small><b>{top.label}</b><small>{top.lostPer18.toFixed(1)} strokes lost per 18{top.lowConfidence && ' · low confidence'}</small></span><Icon name="next" /></a>}
+    </>
+  )
+}
+
 export function Home() {
   const { rounds, expected, settings, backupDue } = useData()
   const sorted = [...rounds].sort(byNewest)
@@ -27,23 +54,26 @@ export function Home() {
   const sample = rounds.some((r) => r.round.isSample)
   return (
     <main>
-      <h1>Shot Shot</h1>
-      {active.map((r) => <a key={r.round.id} className="btn resume" href={`#/play/${r.round.id}`}><b>Resume round</b><small>{r.round.course || 'Unnamed course'}, hole {r.round.currentHole}</small></a>)}
-      <a className={`btn ${active.length ? '' : 'primary'}`} href="#/new">New round</a>
+      <header className="brand"><Mark /><h1>Shot Shot</h1><a className="btn primary small" href="#/new"><Icon name="plus" size={18} />New round</a></header>
+      {active.map((r) => <a key={r.round.id} className="card focus live" href={`#/play/${r.round.id}`}><span><b>Resume round</b><small>{r.round.course || 'Unnamed course'}, hole {r.round.currentHole}</small></span><Icon name="next" /></a>)}
       {backupDue && <BackupReminder />}
-      {settings.currentHandicap === null && <p className="note">Add your handicap and club carries in <a href="#/settings">Settings</a> to get club suggestions and a gap to your target.</p>}
-      <h2>Finished rounds</h2>
-      {!done.length && <p>None yet. Enter a round after you play and it will show up here.</p>}
-      <ul className="list">{done.map((r) => {
-        const t = roundTotals(r)
-        const sg = sum(scoreRound(r, expected, settings.shortGameCutoffYd).map((s) => s.sg))
-        return <li key={r.round.id}><a href={`#/round/${r.round.id}`}>
-          <b className="score">{t.score}</b><span>{r.round.course || 'Unnamed course'}<small>{showDate(r.round.date)} · {toPar(t.toPar)}{t.played !== 18 && ` · ${t.played} holes`}</small></span><em>{signed(sg, 1)}<small>SG</small></em>
-        </a></li>
-      })}</ul>
-      {sample
-        ? <button className="danger" onClick={() => void deleteSample()}>Delete sample data</button>
-        : !done.length && <button onClick={() => void addSample()}>Try it with sample data</button>}
+      <Overview />
+      {done.length ? <section>
+        <h2>Finished rounds</h2>
+        <ul className="card list">{done.map((r) => {
+          const t = roundTotals(r)
+          const sg = sum(scoreRound(r, expected, settings.shortGameCutoffYd).map((s) => s.sg))
+          return <li key={r.round.id}><a href={`#/round/${r.round.id}`}>
+            <b className="score">{t.score}<small>{toPar(t.toPar)}</small></b><span>{r.round.course || 'Unnamed course'}<small>{showDate(r.round.date)}{t.played !== 18 && ` · ${t.played} holes`}</small></span><Sg value={sg} digits={1} />
+          </a></li>
+        })}</ul>
+      </section> : <section className="empty">
+        <h2>Find where your strokes go</h2>
+        <p>No rounds yet. Enter one after you play to see which part of your game costs the most.</p>
+        {!sample && <button onClick={() => void addSample()}>Try it with sample data</button>}
+      </section>}
+      {settings.currentHandicap === null && <a className="card focus" href="#/settings"><span><b>Set up your bag and handicap</b><small>For club suggestions and the gap to your target.</small></span><Icon name="next" /></a>}
+      {sample && <button className="danger" onClick={() => void deleteSample()}>Delete sample data</button>}
     </main>
   )
 }
@@ -60,9 +90,9 @@ export function NewRound() {
   const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))]
   return (
     <main>
-      <a href="#/">‹ Home</a>
+      <Back href="#/">Rounds</Back>
       <h1>New round</h1>
-      <form className="stack" onSubmit={async (e) => {
+      <form className="stack card pad" onSubmit={async (e) => {
         e.preventDefault()
         if (busy) return
         setBusy(true)
@@ -85,7 +115,7 @@ export function NewRound() {
 
 function ShotRow({ s }: { s: ScoredShot }) {
   const end = !s.end ? (s.shot.gimme ? 'gimme' : 'holed') : `to ${s.end.lie}, ${s.end.distance} ${s.end.lie === 'green' ? 'ft' : 'yd'}`
-  return <li><span>Hole {s.hole.number}, shot {s.shot.order}{s.shot.club && ` · ${s.shot.club}`}<small>{from(s.shot)} {end}{s.shot.penaltyStrokes ? `, +${s.shot.penaltyStrokes} penalty` : ''}{missText(s.shot) && ` · ${missText(s.shot)}`}</small></span><em>{signed(s.sg)}</em></li>
+  return <li><span>Hole {s.hole.number}, shot {s.shot.order}{s.shot.club && ` · ${s.shot.club}`}<small>{from(s.shot)} {end}{s.shot.penaltyStrokes ? `, +${s.shot.penaltyStrokes} penalty` : ''}{missText(s.shot) && ` · ${missText(s.shot)}`}</small></span><Sg value={s.sg} /></li>
 }
 
 export function RoundView({ data }: { data: RoundData }) {
@@ -102,23 +132,21 @@ export function RoundView({ data }: { data: RoundData }) {
   const out = holes.length - holedCount(data)
   return (
     <main>
-      <a href="#/">‹ Home</a>
-      <h1>{round.course || 'Unnamed course'}</h1>
-      <p>{showDate(round.date)}{round.tees && ` · ${round.tees} tees`}{round.isSample && ' · sample data'}</p>
+      <Back href="#/">Rounds</Back>
+      <div><h1>{round.course || 'Unnamed course'}</h1>
+      <p className="hint">{showDate(round.date)}{round.tees && ` · ${round.tees} tees`}{round.isSample && ' · sample data'}</p></div>
       {backupDue && !round.isSample && <BackupReminder />}
-      <div className="hero"><div><b data-testid="score">{t.score}</b><small>{toPar(t.toPar)}, {t.played} holes</small></div><div><b data-testid="sg-total">{signed(total, 1)}</b><small>strokes gained</small></div></div>
-      <section>
-        <h2>Where the strokes went</h2>
-        <p className="hint">Compared with: {baseline}</p>
-        <table className="cats"><tbody>{CATEGORIES.map((c) => <tr key={c}><th scope="row">{CATEGORY_LABEL[c]}<small>{cat[c].shots} shots</small></th><td className="bar-cell"><SgBar value={cat[c].sg} max={max} /></td><td className="num" data-testid={`sg-${c}`}>{signed(cat[c].sg)}</td></tr>)}</tbody></table>
-        {out > 0 && <p className="hint">{out} hole{out === 1 ? '' : 's'} picked up or unfinished: left out here.</p>}
-        {broken.length > 0 && <p className="note warn">Strokes gained do not add up on hole {broken.map((h) => h.hole.number).join(', ')}. Please report this.</p>}
+      <section className="hero-card">
+        <div className="pair"><div><b data-testid="score">{t.score}</b><span>{toPar(t.toPar)}, {t.played} holes</span></div><div><b data-testid="sg-total">{signed(total, 1)}</b><span>strokes gained</span></div></div>
+        <div className="hero-cats">{CATEGORIES.map((c) => <div key={c}><span>{CATEGORY_LABEL[c]}<small>{cat[c].shots} shots</small></span><SgBar value={cat[c].sg} max={max} /><b data-testid={`sg-${c}`}>{signed(cat[c].sg)}</b></div>)}</div>
+        <footer>Compared with: {baseline}.{out > 0 && ` ${out} hole${out === 1 ? '' : 's'} picked up or unfinished: left out here.`}</footer>
       </section>
-      {worst.length > 0 && <section><h2>Costliest shots</h2><ul className="list flat">{worst.map((s) => <ShotRow key={s.shot.id} s={s} />)}</ul></section>}
-      {best.length > 0 && <section><h2>Best shots</h2><ul className="list flat">{best.map((s) => <ShotRow key={s.shot.id} s={s} />)}</ul></section>}
+      {broken.length > 0 && <p className="note">Strokes gained do not add up on hole {broken.map((h) => h.hole.number).join(', ')}. Please report this.</p>}
+      <section><h2>Scorecard</h2><div className="card"><Scorecard holes={holes} onPick={async (h) => { await act.goToHole(round.id, h.hole.number); location.hash = `#/play/${round.id}` }} /></div><p className="hint">Tap a hole to edit its shots.</p></section>
+      {worst.length > 0 && <section><h2>Costliest shots</h2><ul className="card list flat">{worst.map((s) => <ShotRow key={s.shot.id} s={s} />)}</ul></section>}
+      {best.length > 0 && <section><h2>Best shots</h2><ul className="card list flat">{best.map((s) => <ShotRow key={s.shot.id} s={s} />)}</ul></section>}
       <section><h2>Stats</h2><StatList stats={computeStats(holes, expected, settings)} /></section>
-      <section><h2>Scorecard</h2><div className="card-grid">{holes.map((h) => <button key={h.hole.id} aria-label={`Edit hole ${h.hole.number}`} onClick={async () => { await act.goToHole(round.id, h.hole.number); location.hash = `#/play/${round.id}` }}><small>{h.hole.number}</small><b>{holeScore(h) ?? '·'}</b><small>par {h.hole.par}</small></button>)}</div><p className="hint">Tap a hole to edit its shots.</p></section>
-      {round.notes && <section><h2>Notes</h2><p className="notes">{round.notes}</p></section>}
+      {round.notes && <section><h2>Notes</h2><p className="card pad notes">{round.notes}</p></section>}
       <button onClick={() => setDetails(true)}>Edit course, date or notes</button>
       <button className="danger" onClick={async () => { if (confirm('Delete this round? This cannot be undone.')) { await deleteRounds([round.id]); location.hash = '#/' } }}>Delete round</button>
       {details && <Details data={data} onClose={() => setDetails(false)} />}

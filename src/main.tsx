@@ -7,9 +7,10 @@ import { Play } from './ui/Play'
 import { PracticePage } from './ui/Practice'
 import { SettingsPage } from './ui/Settings'
 import { Trends } from './ui/Stats'
+import { Icon, type IconName } from './ui/Icon'
 import './style.css'
 
-const TABS = [['#/', 'Rounds'], ['#/trends', 'Trends'], ['#/practice', 'Practice'], ['#/settings', 'Settings']] as const
+const TABS: [string, string, IconName][] = [['#/', 'Rounds', 'rounds'], ['#/trends', 'Trends', 'trends'], ['#/practice', 'Practice', 'practice'], ['#/settings', 'Settings', 'settings']]
 
 function App() {
   const [hash, setHash] = useState(location.hash || '#/')
@@ -25,12 +26,12 @@ function App() {
   const view = page === 'new' ? <NewRound /> : page === 'round' && data ? <RoundView key={id} data={data} />
     : page === 'trends' ? <Trends /> : page === 'practice' ? <PracticePage /> : page === 'settings' ? <SettingsPage /> : <Home />
   const tab = ['trends', 'practice', 'settings'].includes(page ?? '') ? `#/${page}` : '#/'
-  return <>{view}<nav className="tabs">{TABS.map(([h, t]) => <a key={h} href={h} aria-current={h === tab ? 'page' : undefined}>{t}</a>)}</nav></>
+  return <>{view}<nav className="tabs">{TABS.map(([h, t, icon]) => <a key={h} href={h} aria-current={h === tab ? 'page' : undefined}><Icon name={icon} />{t}</a>)}</nav></>
 }
 
 function UpdateBar() {
   const { needRefresh: [need], updateServiceWorker } = useRegisterSW()
-  return need ? <div className="update"><span>A new version is ready.</span><button onClick={() => void updateServiceWorker(true)}>Update</button></div> : null
+  return need ? <div className="update"><span>A new version is ready.</span><button className="small" onClick={() => void updateServiceWorker(true)}>Update</button></div> : null
 }
 
 // Ask the browser not to clear saved rounds when space runs low

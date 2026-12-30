@@ -79,7 +79,7 @@ test('a full 18-hole round matches a separate calculation, then backs up and res
   const file = await (await dl).path()
   await expect(page.getByText('Back up your rounds.')).toHaveCount(0)
   await tap(page, 'Delete round')
-  await expect(page.getByText('None yet.')).toBeVisible()
+  await expect(page.getByText('No rounds yet.')).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
   await page.getByTestId('restore').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(file) })
   await expect(page.getByText('Backup restored.')).toBeVisible()
@@ -133,17 +133,22 @@ for (const [w, h] of [[320, 568], [375, 667], [390, 844]] as const) {
       const over = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && e.getBoundingClientRect().width > 0).map((e) => e.outerHTML.slice(0, 80)))
       expect(over, name).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w)
+      const split = await page.evaluate(() => [...document.querySelectorAll('.big b, .pair b, .brand h1, figcaption b, .tile b, .sg')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter((c) => c.width > 0 && c.height > 12).map((c) => Math.round(c.top))).size > 1 }).map((e) => e.textContent))
+      expect(split, `${name}: numbers stay on one line`).toEqual([])
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${w}-${name}.png`, fullPage: true })
     }
     await expect(page.getByRole('button', { name: 'Delete sample data' })).toBeVisible()
     await shot('home')
     await page.locator('.list a').first().click(); await expect(page.getByText('Costliest shots')).toBeVisible(); await shot('round')
-    for (const t of ['Trends', 'Practice', 'Settings']) { await page.getByRole('link', { name: t, exact: true }).click(); await expect(page.locator('h1')).toContainText(t); if (t === 'Trends') await page.getByText('Filters', { exact: true }).click(); await shot(t) }
+    for (const t of ['Trends', 'Practice', 'Settings']) { await page.getByRole('link', { name: t, exact: true }).click(); await expect(page.locator('h1')).toContainText(t); if (t === 'Trends') { await page.getByRole('button', { name: 'Filters' }).click(); await shot('filters'); await page.getByRole('button', { name: 'Close' }).click() } await shot(t) }
     await newRound(page); await shot('setup')
     await digits(page, '400'); await tap(page, 'Start hole 1'); await expect(page.getByText('Where did it finish?')).toBeVisible(); await shot('shot')
     await expect(page.getByRole('button', { name: 'In the hole' })).toBeInViewport({ ratio: 1 })
     expect(await page.evaluate(() => [...document.querySelectorAll('.lies button')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent))).toEqual([])
-    if (h >= 844) expect(await page.evaluate(() => document.documentElement.scrollHeight), 'entry fits one screen').toBeLessThanOrEqual(h)
+    if (h >= 844) { // leave 81px for an iPhone's notch and home bar
+      const content = await page.evaluate(() => { const m = document.querySelector<HTMLElement>('.play')!; m.style.minHeight = '0'; const v = m.getBoundingClientRect().height; m.style.minHeight = ''; return v })
+      expect(content, 'entry fits one screen').toBeLessThanOrEqual(h - 81)
+    }
     await tap(page, /Miss/, false); await tap(page, 'Right'); await shot('miss')
     await page.goto('./#/')
     await tap(page, 'Delete sample data')

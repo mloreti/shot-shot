@@ -42,3 +42,11 @@ MapLibre GL arrives in Phase 2.
 - The repo is public: keep the owner's personal details out of it.
 - Phase 2: the owner's first course was recently rebuilt, so check the age of
   map and satellite data before trusting it.
+
+## Design
+
+- Green and orange mean strokes gained and lost, nothing else, and always come
+  with a sign or arrow. Pine marks panels, chosen items and main actions.
+- No outlined boxes: white cards on cool gray, one dark panel per screen.
+- Archivo is bundled in `src/assets` so it works offline. Light theme only, for sun.
+- Entry must fit one phone screen (the browser tests check this).

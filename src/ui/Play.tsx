@@ -6,6 +6,8 @@ import { suggestClub } from '../domain/clubs'
 import { categorize, holeScore, roundTotals } from '../domain/sg'
 import { LIES, LIE_LABEL, unitFor, type Club, type HoleData, type Lie, type RoundData, type Shot } from '../domain/types'
 import { Seg, Sheet, from, toPar } from './bits'
+import { Icon } from './Icon'
+import { Scorecard } from './Scorecard'
 import { useData } from './data'
 import { MissPicker, missText, type MissValue } from './Miss'
 
@@ -17,9 +19,9 @@ function Keypad({ value, onChange }: { value: string; onChange: (v: string) => v
   return (
     <div className="keypad">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => <button key={k} onClick={() => onChange((value + k).slice(0, 3))}>{k}</button>)}
-      <button onClick={() => onChange('')} aria-label="Clear number">C</button>
+      <button onClick={() => onChange('')} aria-label="Clear number" className="word">Clear</button>
       <button onClick={() => onChange(value ? (value + '0').slice(0, 3) : '')}>0</button>
-      <button onClick={() => onChange(value.slice(0, -1))} aria-label="Delete last digit">⌫</button>
+      <button onClick={() => onChange(value.slice(0, -1))} aria-label="Delete last digit"><Icon name="delete" size={26} /></button>
     </div>
   )
 }
@@ -40,7 +42,7 @@ function HoleSetup({ data, onDone }: { data: HoleData; onDone?: () => void }) {
   return (
     <div className="stack">
       <Seg label="Par" value={par} options={PAR} onChange={setPar} />
-      <div className="readout"><span>Yardage</span><b data-testid="yardage">{yd || '–'}</b><span>yd</span></div>
+      <div className="readout"><span>Yardage</span><b data-testid="yardage" className={yd ? '' : 'blank'}>{yd || '0'}</b><span>yards</span></div>
       <Keypad value={yd} onChange={setYd} />
       <button className="primary" disabled={!inRange(n, 'tee')} onClick={async () => { await act.setHole(data.hole, par, n); onDone?.() }}>
         {data.shots.length ? 'Save hole' : `Start hole ${data.hole.number}`}
@@ -65,7 +67,7 @@ function ShotEditor({ data, shot, onClose }: { data: HoleData; shot: Shot; onClo
     return (
       <Sheet title={`Add a shot after shot ${shot.order}`} onClose={onClose}>
         <p>Where was the forgotten shot played from?</p>
-        <Seg label="Lie" value={lie} options={LIES.map((l) => [l, LIE_LABEL[l]])} onChange={setLie} />
+        <Seg label="Played from" value={lie} options={LIES.map((l) => [l, LIE_LABEL[l]])} onChange={setLie} />
         <label>Distance to the hole ({unitFor(lie) === 'ft' ? 'feet' : 'yards'})<input inputMode="numeric" value={addDist} onChange={(e) => setAddDist(e.target.value)} /></label>
         <button className="primary" disabled={!inRange(Number(addDist), lie)} onClick={async () => { await act.insertAfter(data.hole, shot, lie, Number(addDist)); onClose() }}>Add shot</button>
       </Sheet>
@@ -82,7 +84,7 @@ function ShotEditor({ data, shot, onClose }: { data: HoleData; shot: Shot; onClo
         {clubs.map((c) => <option key={c.id}>{c.name}</option>)}
       </select></label>
       <div><p className="lbl">Penalty strokes</p><Seg label="Penalty strokes" value={s.penaltyStrokes} options={[[0, 'None'], [1, '1'], [2, '2']]} onChange={(penaltyStrokes) => set({ ...s, penaltyStrokes })} /></div>
-      {s.startLie !== 'green' && <MissPicker value={s} onChange={(m) => set({ ...s, ...m })} />}
+      {s.startLie !== 'green' && <div><p className="lbl">Miss from target</p><MissPicker value={s} onChange={(m) => set({ ...s, ...m })} /></div>}
       {canShort && <label className="check"><input type="checkbox" checked={s.shortSided} onChange={(e) => set({ ...s, shortSided: e.target.checked })} />Short-sided</label>}
       {isLast && s.startLie === 'green' && data.hole.status === 'holed' && <label className="check"><input type="checkbox" checked={s.gimme} onChange={(e) => set({ ...s, gimme: e.target.checked })} />Gimme</label>}
       <button className="primary" disabled={!inRange(n, s.startLie)} onClick={async () => {
@@ -102,7 +104,7 @@ function ShotEditor({ data, shot, onClose }: { data: HoleData; shot: Shot; onClo
 }
 
 const ShotList = ({ shots, onPick }: { shots: Shot[]; onPick: (s: Shot) => void }) => (
-  <ol className="shots">
+  <ol className="shots card">
     {shots.map((s) => (
       <li key={s.id}><button onClick={() => onPick(s)}>
         <b>{s.order}</b><span>{from(s)}<small>{[s.club, s.penaltyStrokes ? `+${s.penaltyStrokes} penalty` : '', s.gimme ? 'gimme' : '', s.shortSided ? 'short-sided' : '', missText(s)].filter(Boolean).join(' · ')}</small></span><em>Edit</em>
@@ -111,7 +113,9 @@ const ShotList = ({ shots, onPick }: { shots: Shot[]; onPick: (s: Shot) => void 
   </ol>
 )
 
-function CurrentShot({ data, shot }: { data: HoleData; shot: Shot }) {
+const Swatch = ({ lie }: { lie: Lie }) => <i className={`swatch ${lie}`} aria-hidden />
+
+function CurrentShot({ data, shot, onShots, onPickup }: { data: HoleData; shot: Shot; onShots: () => void; onPickup: () => void }) {
   const { clubs, rounds, settings } = useData()
   const { hole } = data
   const suggested = useMemo(() => suggestClub(shot, hole.par, clubs, rounds), [shot.id, shot.startDistance, shot.startLie, hole.par, clubs])
@@ -130,25 +134,24 @@ function CurrentShot({ data, shot }: { data: HoleData; shot: Shot }) {
   const patch: act.ShotPatch = { club, penaltyStrokes: penalty, shortSided: canShort && shortSided, ...miss }
   return (
     <div className="current">
-      <div className="where"><small>Shot {shot.order}</small><b>{from(shot)}</b></div>
-      <div className="row three">
-        <button onClick={() => setOpen('club')}><small>Club</small>{club ?? 'Choose'}</button>
-        <button onClick={() => setPenalty((penalty + 1) % 3)} aria-pressed={penalty > 0}><small>Penalty</small>{penalty ? `+${penalty}` : 'None'}</button>
-        {putting
-          ? <button onClick={() => act.holeOut(hole, shot, { ...patch, penaltyStrokes: penalty, gimme: true })}><small>Conceded</small>Gimme</button>
-          : <button onClick={() => setOpen('miss')} aria-pressed={!!missText(miss)}><small>Miss</small>{missText(miss) || 'Optional'}</button>}
+      <div className="lie-panel">
+        <button className="at" onClick={onShots}><small>Shot {shot.order}</small><b>{shot.startDistance}<i>{shot.startUnit === 'ft' ? 'ft' : 'yd'}</i></b><span><Swatch lie={shot.startLie} />{LIE_LABEL[shot.startLie]}<u>Edit shots ({data.shots.length})</u></span></button>
+        <button className="club-pick" onClick={() => setOpen('club')}><small>Club</small><span>{club ?? 'Choose'}<Icon name="down" size={18} /></span></button>
       </div>
-      <p className="lbl">{penalty ? 'Where did you play the next shot from?' : 'Where did it finish?'}</p>
-      <div className="lies">{END_LIES.map((l) => <button key={l} aria-pressed={l === lie} onClick={() => { setLie(l); if (unitFor(l) !== unitFor(lie)) setDist('') }}>{LIE_LABEL[l]}</button>)}</div>
-      <div className="readout"><span>To the hole</span><b data-testid="distance">{dist || '–'}</b><span>{unitFor(lie) === 'ft' ? 'feet' : 'yards'}</span></div>
-      <Keypad value={dist} onChange={setDist} />
-      <div className="row extras">
+      <div className="chips">
+        <button onClick={() => setPenalty((penalty + 1) % 3)} aria-pressed={penalty > 0}>{penalty ? `Penalty +${penalty}` : 'Penalty'}</button>
+        {!putting && <button onClick={() => setOpen('miss')} aria-pressed={!!missText(miss)}>{missText(miss) || 'Miss'}</button>}
+        {!putting && <button onClick={() => act.nextShot(hole, shot, { ...patch, penaltyStrokes: 1, shortSided: false }, shot.startLie, shot.startDistance)}>OB, replay</button>}
         {canShort && <button aria-pressed={shortSided} onClick={() => setShortSided(!shortSided)}>Short-sided</button>}
-        {!putting && <button onClick={() => act.nextShot(hole, shot, { ...patch, penaltyStrokes: 1, shortSided: false }, shot.startLie, shot.startDistance)}>OB, replay (+1)</button>}
+        {putting && <button onClick={() => act.holeOut(hole, shot, { ...patch, penaltyStrokes: penalty, gimme: true })}>Gimme</button>}
       </div>
-      <div className="row finish">
-        <button className="holed" onClick={() => act.holeOut(hole, shot, { ...patch, shortSided: false })}>In the hole</button>
-        <button className="primary" disabled={!inRange(n, lie)} onClick={() => act.nextShot(hole, shot, patch, lie, n)}>Next shot</button>
+      <div className="ask"><p>{penalty ? 'Next shot played from?' : 'Where did it finish?'}</p><button className="plain" onClick={onPickup}>Picked up</button></div>
+      <div className="lies">{END_LIES.map((l) => <button key={l} aria-pressed={l === lie} onClick={() => { setLie(l); if (unitFor(l) !== unitFor(lie)) setDist('') }}><Swatch lie={l} />{LIE_LABEL[l]}</button>)}</div>
+      <div className="readout"><span>To the hole</span><b data-testid="distance" className={dist ? '' : 'blank'}>{dist || '0'}</b><span>{unitFor(lie) === 'ft' ? 'feet' : 'yards'}</span></div>
+      <Keypad value={dist} onChange={setDist} />
+      <div className="finish">
+        <button className={putting && !dist ? 'primary' : 'tint'} onClick={() => act.holeOut(hole, shot, { ...patch, shortSided: false })}>In the hole</button>
+        <button className={putting && !dist ? 'tint' : 'primary'} disabled={!inRange(n, lie)} onClick={() => act.nextShot(hole, shot, patch, lie, n)}>Next shot</button>
       </div>
       {open === 'club' && <Sheet title="Club" onClose={() => setOpen(null)}><ClubGrid clubs={clubs} value={club} onPick={(c) => { setPicked(c); setOpen(null) }} /></Sheet>}
       {open === 'miss' && <Sheet title="Miss from target" onClose={() => setOpen(null)}><MissPicker value={miss} onChange={setMiss} /><button className="primary" onClick={() => setOpen(null)}>Done</button></Sheet>}
@@ -180,31 +183,27 @@ export function Play({ data }: { data: RoundData }) {
   return (
     <main className="play">
       <header className="bar">
-        <a href={round.status === 'finished' ? `#/round/${round.id}` : '#/'} aria-label="Leave entry">‹ {round.status === 'finished' ? 'Round' : 'Home'}</a>
-        <button className="plain" onClick={() => setSheet('card')}>{t.played ? `${t.score} (${toPar(t.toPar)}) thru ${t.played}` : 'Scorecard'}</button>
-        <button className="plain" disabled={!canUndo} onClick={() => act.undo(round.id)}>Undo</button>
+        <a className="round" href={round.status === 'finished' ? `#/round/${round.id}` : '#/'} aria-label="Leave entry"><Icon name="close" size={20} /></a>
+        <button className="pill" onClick={() => setSheet('card')}>{t.played ? `${t.score} (${toPar(t.toPar)}) thru ${t.played}` : 'Scorecard'}<Icon name="down" size={16} /></button>
+        <button className="undo" disabled={!canUndo} onClick={() => act.undo(round.id)}><Icon name="undo" size={20} />Undo</button>
       </header>
+      <div className="ticks" aria-hidden>{holes.map((x) => <i key={x.hole.id} className={x.hole.id === hole.id ? 'here' : x.hole.status === 'open' ? '' : 'done'} />)}</div>
       <div className="holebar">
-        <button aria-label="Previous hole" disabled={!go(-1)} onClick={() => act.goToHole(round.id, go(-1)!)}>‹</button>
+        <button aria-label="Previous hole" disabled={!go(-1)} onClick={() => act.goToHole(round.id, go(-1)!)}><Icon name="back" /></button>
         <button className="holename" onClick={() => setSheet('hole')}><b>Hole {hole.number}</b><small>{hole.yardageYd ? `Par ${hole.par} · ${hole.yardageYd} yd` : 'Set par and yardage'}</small></button>
-        <button aria-label="Next hole" disabled={!go(1)} onClick={() => act.goToHole(round.id, go(1)!)}>›</button>
+        <button aria-label="Next hole" disabled={!go(1)} onClick={() => act.goToHole(round.id, go(1)!)}><Icon name="next" /></button>
       </div>
       {!shots.length && hole.status === 'open' && <HoleSetup key={hole.id} data={h} />}
-      {hole.status === 'open' && current && <>
-        <CurrentShot key={`${current.id}-${current.startLie}-${current.startDistance}`} data={h} shot={current} />
-        <div className="row foot">
-          <button className="plain" onClick={() => setSheet('shots')}>Edit shots ({shots.length})</button>
-          <button className="plain" onClick={() => { setPick(hole.par + 2); setSheet('pickup') }}>Picked up</button>
-        </div>
-      </>}
+      {hole.status === 'open' && current && <CurrentShot key={`${current.id}-${current.startLie}-${current.startDistance}`} data={h} shot={current} onShots={() => setSheet('shots')} onPickup={() => { setPick(hole.par + 2); setSheet('pickup') }} />}
       {hole.status !== 'open' && <div className="stack">
-        <p className="result"><b>{score}</b> {score !== null && `(${toPar(score - hole.par)})`}{hole.status === 'pickup' && <small>Picked up: left out of strokes gained</small>}</p>
+        <div className="lie-panel result"><div><small>{hole.status === 'pickup' ? 'Picked up' : 'Holed out'}</small><b>{score}</b><span>{score === null ? '' : score === hole.par ? 'Par' : `${toPar(score - hole.par)} to par`}</span></div></div>
+        {hole.status === 'pickup' && <p className="hint">Left out of strokes gained.</p>}
         <ShotList shots={shots} onPick={(s) => setEdit(s.id)} />
         {hole.status === 'pickup' && <button onClick={() => act.reopenHole(hole)}>Finish this hole instead</button>}
         {left ? <button className="primary" onClick={() => act.goToHole(round.id, (holes.find((x) => x.hole.status === 'open' && x.hole.number > hole.number) ?? holes.find((x) => x.hole.status === 'open'))!.hole.number)}>Next unfinished hole</button> : null}
       </div>}
       {round.status === 'active' && t.played > 0 && (hole.status !== 'open' || !left) && <button className={left ? '' : 'primary'} onClick={finish}>Finish round</button>}
-      {round.status === 'finished' && <a className="btn" href={`#/round/${round.id}`}>Done editing</a>}
+      {round.status === 'finished' && <a className="btn tint" href={`#/round/${round.id}`}>Done editing</a>}
       {sheet === 'hole' && <Sheet title={`Hole ${hole.number}`} onClose={() => setSheet(null)}><HoleSetup data={h} onDone={() => setSheet(null)} /></Sheet>}
       {sheet === 'shots' && <Sheet title="Shots on this hole" onClose={() => setSheet(null)}><ShotList shots={shots} onPick={(s) => { setSheet(null); setEdit(s.id) }} /></Sheet>}
       {sheet === 'pickup' && <Sheet title="Picked up" onClose={() => setSheet(null)}>
@@ -214,7 +213,7 @@ export function Play({ data }: { data: RoundData }) {
         <button className="primary" onClick={async () => { await act.pickUp(hole, pick); setSheet(null) }}>Save score</button>
       </Sheet>}
       {sheet === 'card' && <Sheet title="Scorecard" onClose={() => setSheet(null)}>
-        <div className="card-grid">{holes.map((x) => <button key={x.hole.id} aria-current={x.hole.id === hole.id} onClick={async () => { await act.goToHole(round.id, x.hole.number); setSheet(null) }}><small>{x.hole.number}</small><b>{holeScore(x) ?? '·'}</b><small>par {x.hole.par}</small></button>)}</div>
+        <Scorecard holes={holes} current={hole.id} onPick={async (x) => { await act.goToHole(round.id, x.hole.number); setSheet(null) }} />
         {round.status === 'active' && t.played > 0 && <button onClick={finish}>Finish round</button>}
       </Sheet>}
       {editing && <ShotEditor key={editing.id} data={h} shot={editing} onClose={() => setEdit(null)} />}
