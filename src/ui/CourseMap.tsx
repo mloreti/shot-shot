@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Map as GlMap, Marker, setWorkerUrl, type GeoJSONSource, type PaddingOptions } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { bearing, fromXY, toXY } from '../domain/geo'
+import { fromXY, toXY } from '../domain/geo'
 import type { Feature as GeoFeature, FeatureCollection } from 'geojson'
 import type { PhotoLayer } from '../domain/imagery'
 import type { Feature, FeatureKind, LatLng } from '../domain/types'
@@ -61,9 +61,6 @@ function camera(map: GlMap, v: MapView, pad: Required<PaddingOptions>) {
   const zoom = Math.log2((40075016.686 * Math.cos((o.lat * Math.PI) / 180)) / (512 * ydPerPx * 0.9144))
   return { center: ll(c), zoom: Math.min(zoom, 21), bearing: v.bearing ?? 0 }
 }
-
-/** The bearing that puts the tee at the bottom of the screen and the green at the top */
-export const holeBearing = (line: LatLng[]) => bearing(line[0]!, line[line.length - 1]!)
 
 export default function CourseMap(p: CourseMapProps) {
   const box = useRef<HTMLDivElement>(null)
