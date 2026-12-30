@@ -11,7 +11,8 @@ limits: `benchmark-sources.md`.
      the nearest published points;
    - putts at 0 ft: 1. Putts at 90 and 150 ft: a straight extension of 50-60 ft.
 2. **Target total.** `average-score-by-handicap.csv` gives the typical average
-   score. Values between its rows are interpolated; above 25 it uses 25.
+   score. Values between its rows are interpolated; above 25 it uses 25,
+   and better than scratch it uses scratch.
 3. **Reference course.** `reference-course.csv` is a plain par 72 of 6,500
    yards. It is an assumption, not a real course. The source of the averages
    does not say how long or hard its courses were.

@@ -1,0 +1,53 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { makeBackup, saveFile } from '../backup'
+import { db } from '../db'
+import type { Rate } from '../domain/stats'
+import type { Shot } from '../domain/types'
+import { LIE_LABEL } from '../domain/types'
+
+export const signed = (n: number, digits = 2) => {
+  const s = Math.abs(n).toFixed(digits)
+  return Number(s) === 0 ? s : `${n > 0 ? '+' : '−'}${s}`
+}
+export const toPar = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : `−${-n}`)
+export const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const showDate = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+export const from = (s: Pick<Shot, 'startLie' | 'startDistance' | 'startUnit'>) => `${LIE_LABEL[s.startLie]}, ${s.startDistance} ${s.startUnit}`
+export const pct = (r: Rate) => (r.of ? `${Math.round((100 * r.made) / r.of)}%` : '–')
+
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  return (
+    <dialog ref={ref} className="sheet" aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose() }}>
+      <div className="sheet-in">
+        <header><h2>{title}</h2><button className="plain" onClick={onClose}>Close</button></header>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+export function Seg<T extends string | number>({ value, options, onChange, label }: { value: T | null; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className="seg" role="group" aria-label={label}>
+      {options.map(([v, text]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>{text}</button>)}
+    </div>
+  )
+}
+
+/** Bar around a zero line. Blue gains to the right, red loses to the left. */
+export function SgBar({ value, max }: { value: number; max: number }) {
+  const w = Math.min(50, (Math.abs(value) / (max || 1)) * 50)
+  return <div className="sgbar" aria-hidden><i className={value >= 0 ? 'gain' : 'loss'} style={{ width: `${w}%`, [value >= 0 ? 'left' : 'right']: '50%' }} /></div>
+}
+
+export async function backUpNow() {
+  const b = await makeBackup()
+  const ok = await saveFile(`shot-shot-backup-${localDate()}.json`, JSON.stringify(b), 'application/json')
+  if (ok) await db.meta.delete('backupDue')
+}
+export const BackupReminder = () => (
+  <div className="note warn"><p><b>Back up your rounds.</b> They only exist on this device.</p><button onClick={() => void backUpNow()}>Back up now</button></div>
+)
+export const SampleNote = () => <p className="note"><b>Sample data.</b> These numbers come from made-up rounds. They stop counting once you finish a real one.</p>
