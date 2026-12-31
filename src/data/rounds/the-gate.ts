@@ -14,6 +14,8 @@ export interface StoryShot {
   at?: Spot
   /** The player did not say: the lie was read from the map or assumed, or the distance was assumed */
   guess?: true
+  /** How far it went, where the player said */
+  wentYd?: number
   /** Position drawn from the recap, not from the watch */
   placed?: true
   /** Where a shot at the green finished */
@@ -36,7 +38,7 @@ export const HOLES: StoryHole[] = [
     ...putts(20, 1)] },
   { number: 3, par: 5, pin: [26.18357, -81.69526], note: 'Fairway, a 170-yard layup, then a long one to a flag at the very back. It missed right, and a chunked chip left 40 feet. Two good putts kept it to a bogey.', shots: [
     { lie: 'tee', distance: 595, what: 'Driver', at: [26.17872, -81.69531] },
-    { lie: 'fairway', distance: 372, what: 'Layup', at: [26.18055, -81.69522] },
+    { lie: 'fairway', distance: 372, what: 'Layup', at: [26.18055, -81.69522], wentYd: 170 },
     { lie: 'rough', distance: 218, what: 'Approach', at: [26.18193, -81.69498], guess: true, finish: 'short', result: 'Missed right' },
     { lie: 'rough', distance: 15, what: 'Chip, chunked', at: [26.1835, -81.69515], guess: true },
     ...putts(40, 2)] },
@@ -81,7 +83,7 @@ export const WATCH: { hole: number; shot: string; watchYd: number; playerYd: num
   { hole: 9, shot: 'Wedge', watchYd: 83, playerYd: 78 },
 ]
 
-/** Where the watch went, from each tee to the next, thinned to about 3 yards. It rode in the bag. */
+/** Where the watch went, from each tee to the next, thinned to about 3 yards. It rode in the bag, not always next to the ball. */
 export const WALK: Spot[][] = [
   [[26.17513, -81.68974], [26.17513, -81.69034], [26.17505, -81.69092], [26.17508, -81.69169], [26.17502, -81.69196], [26.17495, -81.69183], [26.1751, -81.692], [26.17543, -81.69281], [26.17514, -81.69307], [26.17526, -81.69339], [26.17548, -81.6937], [26.17537, -81.69389], [26.17559, -81.69379]],
   [[26.17559, -81.69379], [26.17623, -81.69422], [26.17641, -81.69427], [26.17663, -81.69444], [26.17723, -81.69452], [26.17742, -81.69444], [26.17784, -81.69447], [26.17797, -81.69458], [26.17796, -81.69452], [26.17812, -81.69509], [26.17823, -81.69518], [26.1787, -81.6953]],

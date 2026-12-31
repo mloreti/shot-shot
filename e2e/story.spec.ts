@@ -13,6 +13,7 @@ test('the round page opens on its own, fits small phones, and works offline besi
   await expect(page.locator('.hole')).toHaveCount(9)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await expect(page.locator('#hole-1 .yd').last()).toHaveText('130 yd')
+  await expect(page.locator('#hole-1 .yd').first()).toHaveText('~245 yd')
   const total = page.locator('.total .sg')
   await expect(total).toHaveText('−5.2')
   await page.getByRole('button', { name: 'Scratch (estimated)' }).click()
