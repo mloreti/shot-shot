@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { plan } from '../src/data/plan'
 import { ROUNDS } from '../src/data/rounds'
 import { distanceYd, lieAt } from '../src/domain/geo'
-import { byCategory, scoreRound, scratch, sum, totals, tour } from '../src/site/score'
+import { byCategory, groupTotals, mistakes, scoreRound, scratch, sum, totals, tour } from '../src/site/score'
 
 test('every round has its own page and id', () => {
   expect(new Set(ROUNDS.map((r) => r.id)).size).toBe(ROUNDS.length)
@@ -19,9 +20,6 @@ describe.each(ROUNDS)('$id', (r) => {
       for (const h of s) expect(h.sg).toBeCloseTo(e(h.shots[0]!.lie, h.shots[0]!.distance) - h.score, 9)
       expect(sum(Object.values(byCategory(s)))).toBeCloseTo(sum(s.map((h) => h.sg)), 9)
     }
-  })
-  test('practice shares add up', () => {
-    if (r.plan) expect(sum(r.plan.range.map((x) => x.share))).toBe(100)
   })
   test('can be drawn: every shot off the green has a place, and flags are on mapped greens', () => {
     expect(r.walk).toHaveLength(r.holes.length)
@@ -50,4 +48,12 @@ test('the second round at The Gate matches what the player said', () => {
     // Hole 6 bends, so from the tee it plays longer than a straight line
     if (x.spot && !(h.hole.number === 6 && x.lie === 'tee')) expect(Math.abs(distanceYd(x.spot, h.pin) - x.distance), `hole ${h.hole.number}, ${x.what}`).toBeLessThan(3)
   }
+})
+
+test('the practice page counts every shot of every round once', () => {
+  const all = ROUNDS.map((r) => scoreRound(r)), g = groupTotals(all), holes = sum(all.map((r) => r.length))
+  expect(sum(g.map((x) => x.shots))).toBe(sum(all.flat().map((h) => h.shots.length)))
+  expect(sum(g.map((x) => x.per9))).toBeCloseTo((sum(all.flat().map((h) => h.sg)) * 9) / holes, 9)
+  expect(sum(plan.range.map((x) => x.share))).toBe(100)
+  expect(mistakes(scoreRound(ROUNDS.find((r) => r.id === 'the-gate-2')!))).toEqual({ drives: 2, chunks: 2, threePutts: 2 })
 })

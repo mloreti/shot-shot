@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PLAN } from '../data/rounds'
 import type { Round, Shot } from '../data/rounds/types'
 import type { Category } from '../domain/types'
 import { about, CourseMap, HoleMap } from './Maps'
+import { Sg } from './Sg'
 import { byCategory, costliest, NAMES, scoreRound, scratch, signed, sum, totals, tour, versusPar, type ScoredHole } from './score'
 
 const CATS: [Category, string][] = [['ott', 'Off the tee'], ['approach', 'Approach'], ['short', 'Short game'], ['putting', 'Putting']]
@@ -11,7 +11,6 @@ const RESULT: Record<number, string> = { [-2]: 'Eagle', [-1]: 'Birdie', 0: 'Par'
 /** Yards left, with a ~ when only the watch measured them */
 const yards = (s: Shot) => (s.byWatch ? about(s.distance) : `${s.distance}`)
 const LIE = { tee: 'tee', fairway: 'fairway', rough: 'rough', sand: 'bunker', recovery: 'trees', green: 'green' } as const
-const Sg = ({ v, digits = 1 }: { v: number; digits?: number }) => <span className={`sg ${v > 0.05 ? 'up' : v < -0.05 ? 'down' : ''}`}>{signed(v, digits)}</span>
 
 function Categories({ r }: { r: Round }) {
   const [vs, setVs] = useState<'tour' | 'scratch'>('tour')
@@ -51,22 +50,6 @@ function Finishes({ round }: { round: ScoredHole[] }) {
   )
 }
 
-function Plan({ p }: { p: NonNullable<Round['plan']> }) {
-  return (
-    <section className="plan" id="plan">
-      <h2>Practice plan</h2>
-      <p className="rule">{p.rule}</p>
-      <h3>At the range</h3>
-      <dl>{p.range.map((x) => <div key={x.what}><dt>{x.what}<b>{x.share}%</b></dt><dd>{x.how}</dd></div>)}</dl>
-      <h3>On the course</h3>
-      <ul>{p.course.map((x) => <li key={x}>{x}</li>)}</ul>
-      <h3>Track next round</h3>
-      <p>{p.track}</p>
-      <p className="hint">{p.basis} The drills are general coaching advice, not something the shot data proves.</p>
-    </section>
-  )
-}
-
 function Watch({ r }: { r: Round }) {
   return (
     <section>
@@ -102,12 +85,13 @@ export function RoundPage({ r }: { r: Round }) {
   // The page is drawn after it loads, so the browser can't find the linked section by itself.
   // Waits for the font, because text changes height when it arrives.
   useEffect(() => {
+    if (location.hash === '#plan') return location.replace('../practice/') // where the plan used to be
     if (location.hash) void document.fonts.ready.then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }))
   }, [])
   return (
     <main>
       <div className="hero"><div className="wrap">
-        <nav className="all"><a href="../">All rounds</a>{PLAN && <a href={PLAN === r ? '#plan' : `../${PLAN.id}/#plan`}>Practice plan</a>}</nav>
+        <nav className="all"><a href="../">All rounds</a><a href="../practice/">Practice</a></nav>
         <div className="lead">
           <p className="where">{r.course.name}, {NAMES[r.holes.length] ?? r.holes.length} holes, {r.tees.toLowerCase()} tees</p>
           <p className="big">{t.score}<small>{versusPar(t.toPar)}</small></p>
@@ -124,9 +108,7 @@ export function RoundPage({ r }: { r: Round }) {
         <div className="holes">{round.map((h) => <HoleCard key={h.hole.number} r={r} h={h} />)}</div>
       </section></div>
       <div className="wrap cols">
-        <div><section className="take"><h2>What to practice</h2>
-          {r.practice.map((p) => <p key={p.title}><b>{p.title}</b> {p.text}</p>)}
-        </section>{r.plan && <Plan p={r.plan} />}<Watch r={r} /></div>
+        <Watch r={r} />
         <section className="how"><h2>How this was worked out</h2>
           <p>Drive lengths and the spots on the map come from where a GPS watch stopped, so they are approximate: it wasn’t always next to the ball. Yardages into greens, chips and putts come from the player’s recap.</p>
           <p>Flag positions weren’t recorded. Flags are drawn where they match the player’s yardage. Dashed lines and hollow dots were placed from the recap.</p>

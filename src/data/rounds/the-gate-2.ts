@@ -8,16 +8,16 @@ import { putts, type Hole, type Round, type Spot } from './types'
 const holes: Hole[] = [
   { number: 1, par: 4, pin: [26.17533, -81.69321], note: 'A good drive, then a chunked 4-iron. On from 100 yards, but three putts from about 22 feet made it a double.', shots: [
     { lie: 'tee', distance: 441, what: 'Driver', at: [26.17518, -81.68917] },
-    { lie: 'fairway', distance: 194, what: '4-iron, chunked', at: [26.17542, -81.69143], finish: 'short' },
+    { lie: 'fairway', distance: 194, what: '4-iron, chunked', mistake: 'chunk', at: [26.17542, -81.69143], finish: 'short' },
     { lie: 'fairway', distance: 100, what: 'Approach', at: [26.17544, -81.6923], guess: true, finish: 'on' },
     ...putts(22, 4, 1)] },
   { number: 2, par: 4, pin: [26.17789, -81.69481], note: 'Chunked the first approach, then hit the next one to 20 feet and holed it. The best putt of the round saved par.', shots: [
     { lie: 'tee', distance: 342, what: 'Driver', at: [26.17524, -81.69376] },
-    { lie: 'rough', distance: 133, what: 'Approach, chunked', at: [26.17705, -81.69402], finish: 'short' },
+    { lie: 'rough', distance: 133, what: 'Approach, chunked', mistake: 'chunk', at: [26.17705, -81.69402], finish: 'short' },
     { lie: 'fairway', distance: 67, what: 'Wedge', at: [26.17755, -81.69432], guess: true, finish: 'on' },
     ...putts(20)] },
   { number: 3, par: 5, pin: [26.1834, -81.69535], past: true, note: 'Right off the tee and a punch out. The 3-wood went left into trouble, and a 7-iron into the wind came up short.', shots: [
-    { lie: 'tee', distance: 594, what: 'Driver', at: [26.17851, -81.69534], result: 'Missed right, had to punch out' },
+    { lie: 'tee', distance: 594, what: 'Driver', mistake: 'drive', at: [26.17851, -81.69534], result: 'Missed right, had to punch out' },
     { lie: 'recovery', distance: 388, what: '7-iron, punched out', at: [26.18025, -81.6948], byWatch: true },
     { lie: 'rough', distance: 311, what: '3-wood', at: [26.18085, -81.6954], guess: true, result: 'Missed left' },
     { lie: 'rough', distance: 155, what: '7-iron, into the wind', at: [26.18213, -81.69546], finish: 'short' },
@@ -28,7 +28,7 @@ const holes: Hole[] = [
     { lie: 'rough', distance: 23, what: 'Chip', at: [26.18257, -81.69454], byWatch: true },
     { ...putts(15)[0]!, guess: true }, ...putts(2)] },
   { number: 5, par: 4, pin: [26.18139, -81.68986], note: 'A topped driver, the costliest swing of the round. A 7-iron back to the fairway and a 3-wood from 230 got it close to the green.', shots: [
-    { lie: 'tee', distance: 445, what: 'Driver, topped', at: [26.18205, -81.69387] },
+    { lie: 'tee', distance: 445, what: 'Driver, topped', mistake: 'drive', at: [26.18205, -81.69387] },
     { lie: 'rough', distance: 345, what: '7-iron', at: [26.18189, -81.69297], byWatch: true },
     { lie: 'fairway', distance: 230, what: '3-wood', at: [26.18172, -81.69193], finish: 'short', result: 'Short right' },
     { lie: 'rough', distance: 20, what: 'Chip', at: [26.18134, -81.69004], guess: true },
@@ -83,29 +83,6 @@ export const theGate2: Round = {
   tees: 'Blue',
   headline: 'Two bad drives. Two chunked irons.',
   holes, watch, walk,
-  practice: [
-    { title: 'Get the driver in play.', text: 'The topped drive on 5 and the miss right on 3 cost about 1.8 strokes between them.' },
-    { title: 'Clean contact with the irons.', text: 'The chunks on 1 and 2 cost about 1.2 strokes. The 8-iron on 6, 162 yards to 12 feet, gained half a stroke.' },
-    { title: 'Get out of the sand in one.', text: 'Hole 8 took three bunker shots, which cost about 1.3 strokes.' },
-    { title: 'Avoid three-putts.', text: 'The ones on 1 and 7 cost about 1.8 strokes. The putts on the other seven holes gained 0.4, thanks to the 20-footer on 2.' },
-  ],
-  plan: {
-    rule: 'Before every iron and pitch, look at where the practice swing brushes the ground. Don’t hit until one brushes level with the ball or just past it.',
-    range: [
-      { what: 'Irons', share: 35, how: 'Pick a spot just ahead of the ball and swing through it. Use the strike wedge for no more than half the shots. Change club and target every ball, and hit from grass when possible.' },
-      { what: 'Pitches, 30 to 80 yards', share: 25, how: 'Hit to 30, 50 and 80 yards and note how far each one carries. The usual miss is long.' },
-      { what: 'Putting', share: 20, how: '20 putts from 4 to 6 feet, moving around the hole. Then 10 from 20 to 40 feet, each to finish within 3 feet.' },
-      { what: 'Driver', share: 20, how: 'Pick a fairway-width target. Count how many of 10 are in play, not how far they go.' },
-    ],
-    course: [
-      'Brushed behind the ball? Get a little more weight forward or move the ball back slightly, then try again.',
-      'Still behind after three tries? Take a shorter club, swing three-quarters and play to a safe spot.',
-      'Over the ball, look at a blade of grass just in front of it, and go.',
-      'Warm up with 10 to 15 balls, or 20 brush-the-grass swings. Both chunks came on the first two holes.',
-    ],
-    track: 'Drives out of play, chunks and three-putts. This round had two of each. For every iron, note where the practice swing brushed and whether the shot was clean or fat.',
-    basis: 'The shares are a judgment based on the first two rounds.',
-  },
   notes: [
     '* The player didn’t say, so this is a guess. Lies were read from the map or assumed. On hole 4 the first putt is set at 15 feet.',
     'Where the recap had no yardage, the distance is from the watch and marked ~. Second putts nobody measured are set at 1 to 4 feet, which doesn’t change the putting total.',

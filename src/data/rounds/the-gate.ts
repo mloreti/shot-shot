@@ -17,7 +17,7 @@ const holes: Hole[] = [
     { lie: 'tee', distance: 595, what: 'Driver', at: [26.17872, -81.69531] },
     { lie: 'fairway', distance: 372, what: 'Layup', at: [26.18055, -81.69522], wentYd: 170 },
     { lie: 'rough', distance: 218, what: 'Approach', at: [26.18193, -81.69498], guess: true, finish: 'short', result: 'Missed right' },
-    { lie: 'rough', distance: 15, what: 'Chip, chunked', at: [26.1835, -81.69515], guess: true },
+    { lie: 'rough', distance: 15, what: 'Chip, chunked', mistake: 'chunk', at: [26.1835, -81.69515], guess: true },
     ...putts(40, 2)] },
   { number: 4, par: 3, pin: [26.18247, -81.69434], note: 'Pitching wedge, long and left. The chip came up 25 feet away.', shots: [
     { lie: 'tee', distance: 145, what: 'Pitching wedge', at: [26.18367, -81.69455], finish: 'long', result: 'Missed long left' },
@@ -77,11 +77,6 @@ export const theGate: Round = {
   tees: 'White',
   headline: 'The driver held up. The wedges flew long.',
   holes, watch, walk,
-  practice: [
-    { title: 'Distance control from 30 to 80 yards.', text: 'Pick three distances, such as 30, 50 and 80, and learn a swing that carries each one. Long was the miss every time.' },
-    { title: 'Leave the driver alone.', text: 'Seven drives cost little, even against a Tour player.' },
-    { title: 'Putting was steady.', text: 'No three-putts. Most of what it lost came from two missed 10-footers.' },
-  ],
   notes: [
     '* The lie or chip length wasn’t recorded. Lies were read from the map or assumed, and chips were set at 15 yards. The total barely depends on this, but the split between approach and short game could move by about 0.8.',
     'On hole 3 the flag was at the very back, so it is drawn there. The map makes that approach about 202 yards. The player had 218, which is used here.',

@@ -31,3 +31,26 @@ export const versusPar = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : `−$
 export const NAMES = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 /** The category that lost the most */
 export const costliest = (c: Record<Category, number>) => (Object.entries(c) as [Category, number][]).sort((a, b) => a[1] - b[1])[0]!
+
+/** Every shot belongs to exactly one group, so the groups add up to the total */
+export const GROUPS = {
+  driver: 'Driver', long: 'Long shots, over 235 yards', irons: 'Irons, 81 to 235 yards', pitches: 'Pitches, 30 to 80 yards', chips: 'Chips, under 30 yards',
+  sand: 'Bunkers, 80 yards and in', longPutts: 'Putts, 16 feet and up', shortPutts: 'Putts, 4 to 15 feet', tapIns: 'Putts, 3 feet and in',
+} as const
+export type Group = keyof typeof GROUPS
+export const groupOf = ({ lie, distance: d, category }: Pick<ScoredHole['shots'][number], 'lie' | 'distance' | 'category'>): Group =>
+  category === 'ott' ? 'driver' : lie === 'green' ? (d <= 3 ? 'tapIns' : d <= 15 ? 'shortPutts' : 'longPutts')
+    : d > 235 ? 'long' : d > 80 ? 'irons' : lie === 'sand' ? 'sand' : d >= 30 ? 'pitches' : 'chips'
+
+/** Strokes gained per nine holes and shots taken in each group, worst first */
+export function groupTotals(rounds: ScoredHole[][]) {
+  const holes = sum(rounds.map((r) => r.length)), shots = rounds.flat().flatMap((h) => h.shots)
+  return (Object.keys(GROUPS) as Group[]).map((group) => {
+    const s = shots.filter((x) => groupOf(x) === group)
+    return { group, shots: s.length, per9: (sum(s.map((x) => x.sg)) * 9) / holes }
+  }).filter((g) => g.shots > 0).sort((a, b) => a.per9 - b.per9)
+}
+export const mistakes = (r: ScoredHole[]) => {
+  const of = (m: Shot['mistake']) => r.flatMap((h) => h.shots).filter((s) => s.mistake === m).length
+  return { drives: of('drive'), chunks: of('chunk'), threePutts: r.filter((h) => h.putts > 2).length }
+}

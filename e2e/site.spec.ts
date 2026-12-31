@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { existsSync, readdirSync } from 'node:fs'
 
 // One folder per round
-const ROUNDS = readdirSync('.').filter((d) => !['dist', 'node_modules', 'public'].includes(d) && existsSync(`${d}/index.html`))
+const ROUNDS = readdirSync('.').filter((d) => !['dist', 'node_modules', 'public', 'practice'].includes(d) && existsSync(`${d}/index.html`))
 
 test('lists every round and opens one, on a small phone and offline', async ({ page, context }) => {
   const errors: string[] = []
@@ -43,15 +43,16 @@ test('The Gate tells the story of the round', async ({ page }) => {
   await expect(page.locator('#hole-6')).toBeInViewport()
 })
 
-test('every page links to the practice plan', async ({ page }) => {
+test('one practice page covers every round and is linked from every page', async ({ page }) => {
   for (const from of ['./', ...ROUNDS.map((id) => `./${id}/`)]) {
     await page.goto(from)
-    await page.evaluate(() => document.fonts.ready)
-    await page.getByRole('link', { name: 'Practice plan' }).click()
-    // Settles with the plan at the top of the screen, not just passing by
-    const top = () => page.locator('#plan').evaluate((e) => Math.abs(e.getBoundingClientRect().top))
-    await expect.poll(top, { message: from }).toBeLessThan(3)
-    await page.waitForTimeout(700)
-    expect(await top(), from).toBeLessThan(3)
+    await page.getByRole('link', { name: /practice/i }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Practice' }), from).toBeInViewport()
   }
+  await page.setViewportSize({ width: 320, height: 640 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  for (const id of ROUNDS) await expect(page.locator(`a[href="../${id}/"]`).first()).toBeVisible()
+  // The plan used to be on a round's page
+  await page.goto('./the-gate-2/#plan')
+  await expect(page).toHaveURL(/\/practice\/$/)
 })

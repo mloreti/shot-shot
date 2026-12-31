@@ -17,7 +17,9 @@ Output: one data file and one small page.
    `src/data/rounds/index.ts` (newest first), and copy `the-gate/index.html` into a folder named after
    its id. For the walked path, run step 1 again with the stop number of each tee and then the last
    green (`1,9,14,...`) and paste `private/walk.json`. That also cuts off the walk before and after.
-6. **Check.** `npm test` and `npm run e2e` cover every round in the list. Read the privacy rule in
+6. **Update the practice page.** Its numbers include the new round by themselves. Mark chunks and bad
+   drives with `mistake`, then reread `src/data/plan.ts` and change the priorities if they no longer fit.
+7. **Check.** `npm test` and `npm run e2e` cover every round in the list. Read the privacy rule in
    `src/data/rounds/types.ts` before publishing.
 
 A new course needs its shapes first: see `map-sources.md`.

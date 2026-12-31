@@ -22,6 +22,8 @@ export interface Shot extends Played {
   /** Where a shot at the green finished. `short` also covers wide. */
   finish?: 'short' | 'on' | 'long'
   result?: string
+  /** Counted on the practice page. `drive` was topped or had to be punched out; `chunk` is what the player called one. */
+  mistake?: 'drive' | 'chunk'
 }
 export interface Hole {
   number: number
@@ -45,9 +47,6 @@ export interface Round {
   watch: { hole: number; shot: string; watchYd: number; playerYd: number }[]
   /** Where the watch went, from each tee to the next, thinned to about 3 yards */
   walk: Spot[][]
-  practice: { title: string; text: string }[]
-  /** What the player will work on next. General coaching advice, and the page says so. */
-  plan?: { rule: string; range: { what: string; share: number; how: string }[]; course: string[]; track: string; basis: string }
   /** What was assumed, and where the hole shapes came from */
   notes: string[]
 }

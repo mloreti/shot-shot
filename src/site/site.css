@@ -73,3 +73,10 @@ figure{margin-top:26px}figcaption{font-size:14px;color:var(--pale);margin-top:8p
 .all { gap: 24px; }
 .all a, .to-plan { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
 .list .to-plan { margin: -14px 0 14px; font-weight: 620; }
+.hero .one { display: block; }
+.practice .rule { max-width: 34em; margin-top: 18px; }
+.practice .hero h1 { margin: 6px 0 8px; font-size: clamp(52px, 15vw, 84px); line-height: .95; font-weight: 800; font-stretch: 125%; letter-spacing: -.045em; }
+.bars dt small { display: block; font-weight: 400; }
+.foot { padding: 0 0 48px; }
+.practice .rule { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.32; font-weight: 650; max-width: 28em; text-wrap: pretty; }
+.foot { padding-top: 28px; }
