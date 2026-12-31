@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
-import { ROUNDS } from '../data/rounds'
+import { PLAN, ROUNDS } from '../data/rounds'
 import type { Round } from '../data/rounds/types'
 import { CourseMap } from './Maps'
 import { byCategory, costliest, scoreRound, signed, totals, versusPar } from './score'
@@ -27,5 +27,5 @@ function Card({ r }: { r: Round }) {
   )
 }
 createRoot(document.getElementById('root')!).render(<StrictMode>
-  <main className="wrap list"><header><p>Shot Shot</p><h1>Rounds</h1></header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
+  <main className="wrap list"><header><p>Shot Shot</p><h1>Rounds</h1>{PLAN && <a className="to-plan" href={`./${PLAN.id}/#plan`}>Practice plan</a>}</header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
 </StrictMode>)

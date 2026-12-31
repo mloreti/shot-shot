@@ -42,3 +42,11 @@ test('The Gate tells the story of the round', async ({ page }) => {
   await page.getByRole('link', { name: 'Hole 6', exact: true }).click()
   await expect(page.locator('#hole-6')).toBeInViewport()
 })
+
+test('every page links to the practice plan', async ({ page }) => {
+  for (const from of ['./', ...ROUNDS.map((id) => `./${id}/`)]) {
+    await page.goto(from)
+    await page.getByRole('link', { name: 'Practice plan' }).click()
+    await expect(page.getByRole('heading', { name: 'Practice plan' }), from).toBeInViewport()
+  }
+})

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { PLAN } from '../data/rounds'
 import type { Round, Shot } from '../data/rounds/types'
 import type { Category } from '../domain/types'
 import { about, CourseMap, HoleMap } from './Maps'
@@ -98,10 +99,12 @@ function HoleCard({ r, h }: { r: Round; h: ScoredHole }) {
 
 export function RoundPage({ r }: { r: Round }) {
   const round = useMemo(() => scoreRound(r), [r]), t = totals(round)
+  // The page is drawn after it loads, so the browser can't find the linked section by itself
+  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView() }, [])
   return (
     <main>
       <div className="hero"><div className="wrap">
-        <a className="all" href="../">All rounds</a>
+        <nav className="all"><a href="../">All rounds</a>{PLAN && <a href={PLAN === r ? '#plan' : `../${PLAN.id}/#plan`}>Practice plan</a>}</nav>
         <div className="lead">
           <p className="where">{r.course.name}, {NAMES[r.holes.length] ?? r.holes.length} holes, {r.tees.toLowerCase()} tees</p>
           <p className="big">{t.score}<small>{versusPar(t.toPar)}</small></p>
