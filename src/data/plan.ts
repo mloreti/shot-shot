@@ -33,13 +33,13 @@ export const plan = {
       back: 'Going long? Shorten the backswing. Don’t slow down.', up: 'Use 40, 60 and 70 yards.',
     },
     {
-      what: 'Putts', minutes: 15, drill: '20 from 5 feet, 10 from 30 feet.', goal: '12 made, 8 inside 3 feet',
-      setup: ['Four tees around the hole, each 5 feet away. That’s under two putter lengths.'],
+      what: 'Putts', minutes: 15, drill: '20 from 5 feet, 10 from 13 feet.', goal: '12 made, then 7 of 10 in or just past',
+      setup: ['Mark four spots 5 feet from the hole. No room all the way around? Use the spots you can.'],
       steps: [
-        ['20 from 5 feet', '5 from each tee.', ''],
-        ['10 from 30 feet', 'Stop it within 3 feet, about a putter length.', ''],
+        ['20 from 5 feet', 'Change spots every putt.', ''],
+        ['10 from 13 feet', 'In the hole, or no more than 1 foot past. Short doesn’t count.', ''],
       ],
-      back: '', up: 'Move the tees to 6 feet.',
+      back: 'Before you play: 5 putts from 30 feet on the course’s green. Stop each within 3 feet.', up: 'Move the 5-footers to 6 feet.',
     },
     {
       what: 'Driver', minutes: 10, drill: '3 easy, then 10 that count.', goal: '7 of 10 in play',
