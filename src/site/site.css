@@ -62,21 +62,22 @@ figure{margin-top:26px}figcaption{font-size:14px;color:var(--pale);margin-top:8p
 /* Two 4s run into each other at the headline spacing */
 .big, .tot { letter-spacing: 0; }
 
-.plan .rule { font-size: 19px; line-height: 1.4; font-weight: 650; }
-.plan h3 { font-size: 17px; margin: 26px 0 4px; }
-.plan dl > div { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.plan dt { display: flex; justify-content: space-between; gap: 16px; font-weight: 650; }
-.plan dd { margin: 2px 0 0; }
-.plan ul { margin: 0; padding-left: 20px; list-style: disc; }
-.plan li { margin: 8px 0; }
 
 .all { gap: 24px; }
 .all a, .to-plan { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
 .list .to-plan { margin: -14px 0 14px; font-weight: 620; }
 .hero .one { display: block; }
-.practice .rule { max-width: 34em; margin-top: 18px; }
 .practice .hero h1 { margin: 6px 0 8px; font-size: clamp(52px, 15vw, 84px); line-height: .95; font-weight: 800; font-stretch: 125%; letter-spacing: -.045em; }
-.bars dt small { display: block; font-weight: 400; }
-.foot { padding: 0 0 48px; }
 .practice .rule { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.32; font-weight: 650; max-width: 28em; text-wrap: pretty; }
-.foot { padding-top: 28px; }
+.practice .rule { margin-top: 16px; }
+.session, .steps { list-style: none; margin: 0; padding: 0; }
+.session li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.session b { font-size: 19px; }
+.session span, .session small { grid-column: 1 / -1; }
+.session small { font-size: 15px; font-weight: 650; }
+.steps { counter-reset: n; }
+.steps li { counter-increment: n; display: flex; gap: 14px; padding: 9px 0; font-size: 18px; }
+.steps li::before { content: counter(n); font-weight: 750; }
+details { padding: 34px 0 56px; }
+summary { min-height: 44px; font-weight: 650; cursor: pointer; }
+details .scroll { margin-top: 28px; }

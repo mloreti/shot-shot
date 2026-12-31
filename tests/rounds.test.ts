@@ -54,6 +54,6 @@ test('the practice page counts every shot of every round once', () => {
   const all = ROUNDS.map((r) => scoreRound(r)), g = groupTotals(all), holes = sum(all.map((r) => r.length))
   expect(sum(g.map((x) => x.shots))).toBe(sum(all.flat().map((h) => h.shots.length)))
   expect(sum(g.map((x) => x.per9))).toBeCloseTo((sum(all.flat().map((h) => h.sg)) * 9) / holes, 9)
-  expect(sum(plan.range.map((x) => x.share))).toBe(100)
+  expect(sum(plan.session.map((x) => x.minutes))).toBe(60)
   expect(mistakes(scoreRound(ROUNDS.find((r) => r.id === 'the-gate-2')!))).toEqual({ drives: 2, chunks: 2, threePutts: 2 })
 })

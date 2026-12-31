@@ -50,6 +50,7 @@ test('one practice page covers every round and is linked from every page', async
     await expect(page.getByRole('heading', { level: 1, name: 'Practice' }), from).toBeInViewport()
   }
   await page.setViewportSize({ width: 320, height: 640 })
+  await page.getByText('The numbers').click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   for (const id of ROUNDS) await expect(page.locator(`a[href="../${id}/"]`).first()).toBeVisible()
   // The plan used to be on a round's page
