@@ -11,6 +11,7 @@ import type { Drill } from '../domain/session'
  * - Mirror: https://eyelinegolf.com/pages/mirror-and-gate-drill
  * - Gate, about 5 inches ahead and just wider than the ball: https://golf.com/instruction/putting/four-tee-putting-drill-golf-video/
  */
+/** For a net: nothing here needs to see where the ball goes */
 const session: Drill[] = [
   {
     id: 'irons', what: 'Irons', minutes: 20, drill: '30 balls, from half swings to full.', goal: '8 of the last 10 clean',
@@ -20,20 +21,20 @@ const session: Drill[] = [
       { title: 'Half swings', how: '8-iron, 70% of your weight on your left foot, start to finish.', balls: 10, pass: 8, good: 'Clean', bad: 'Fat' },
       { title: 'Three-quarter swings', how: '8-iron, same 70%.', balls: 5, pass: 4, good: 'Clean', bad: 'Fat' },
       { title: 'Full swings', how: '7-iron, normal stance, 80% effort. Get onto your left foot before you hit.', balls: 5, pass: 4, good: 'Clean', bad: 'Fat' },
-      { title: 'Full swings, no wedge or towel', how: 'New club and target every ball.', balls: 10, goal: 8, good: 'Clean', bad: 'Fat', calls: ['6-iron', '7-iron', '8-iron', '9-iron', 'Pitching wedge'] },
+      { title: 'Full swings, no wedge or towel', how: 'New club every ball. Step away in between.', balls: 10, goal: 8, good: 'Clean', bad: 'Fat', calls: ['6-iron', '7-iron', '8-iron', '9-iron', 'Pitching wedge'] },
     ],
     tip: 'Two fat in a row? Go back a step.', dropBack: true, up: 'Start at the full swings.',
   },
   {
-    id: 'pitches', what: 'Pitches', minutes: 15, drill: '25 balls at 30, 50 and 80 yards.', goal: '7 of the last 10 not long',
-    setup: ['One wedge. Same tempo every time, only the length of the swing changes.'],
+    id: 'pitch-contact', what: 'Pitches', minutes: 15, drill: '25 balls at three swing heights.', goal: '8 of the last 10 clean',
+    setup: ['Strike wedge 4 inches behind the ball for a gap or sand wedge. Same tempo every time, only the height changes.'],
     steps: [
-      { title: '30 yards', how: 'Hands to thigh height. Adjust until it lands right.', balls: 5, good: 'Not long', bad: 'Long' },
-      { title: '50 yards', how: 'Hands to waist height.', balls: 5, good: 'Not long', bad: 'Long' },
-      { title: '80 yards', how: 'Hands to chest height.', balls: 5, good: 'Not long', bad: 'Long' },
-      { title: 'Mixed', how: 'New distance every ball.', balls: 10, goal: 7, good: 'Not long', bad: 'Long', calls: ['30 yards', '50 yards', '80 yards'] },
+      { title: 'Thigh high', how: 'Hands to your thigh, back and through.', balls: 5, pass: 4, good: 'Clean', bad: 'Fat' },
+      { title: 'Waist high', how: 'Hands to your waist.', balls: 5, pass: 4, good: 'Clean', bad: 'Fat' },
+      { title: 'Chest high', how: 'Hands to your chest.', balls: 5, pass: 4, good: 'Clean', bad: 'Fat' },
+      { title: 'Mixed, no strike wedge', how: 'New height every ball. Step away in between.', balls: 10, goal: 8, good: 'Clean', bad: 'Fat', calls: ['Thigh high', 'Waist high', 'Chest high'] },
     ],
-    tip: 'Going long? Shorten the backswing. Don’t slow down.', up: 'Use 40, 60 and 70 yards.',
+    tip: 'Every few weeks, set up the launch monitor and note how far each height carries.', dropBack: true, up: 'Leave the strike wedge out from the start.',
   },
   {
     id: 'putts', what: 'Putts', minutes: 15, drill: '35 putts. Mirror, gate, then neither.', goal: '6 of 10 from 5 feet, 7 of 10 from 13',
@@ -47,13 +48,14 @@ const session: Drill[] = [
     tip: 'Before you play: 5 putts from 30 feet on the course’s green. Stop each within 3 feet.', up: 'Move the 5-footers to 6 feet.',
   },
   {
-    id: 'driver', what: 'Driver', minutes: 10, drill: '3 easy, then 10 that count.', goal: '7 of 10 in play',
-    setup: ['Pick two markers about 30 yards apart. That’s your fairway.'],
+    // 16 inches at 10 feet starts the ball inside a 30-yard fairway at 230 yards
+    id: 'net-driver', what: 'Driver', minutes: 10, drill: '3 easy, then 10 that count.', goal: '7 of 10 on target',
+    setup: ['Hang a target on the net, 16 inches wide. That’s about a fairway if the net is 10 feet away.'],
     steps: [
-      { title: 'Easy swings', how: '70% effort.', balls: 3, good: 'In play', bad: 'Missed' },
-      { title: 'These count', how: 'Step back and pick your target every time. 80% effort.', balls: 10, goal: 7, good: 'In play', bad: 'Missed' },
+      { title: 'Easy swings', how: '70% effort.', balls: 3, good: 'On target', bad: 'Off or topped' },
+      { title: 'These count', how: 'Step away and do your full routine every time. 80% effort.', balls: 10, goal: 7, good: 'On target', bad: 'Off or topped' },
     ],
-    tip: '', up: 'Make the fairway 25 yards.',
+    tip: '', up: 'Make the target 12 inches wide.',
   },
 ]
 export const plan = {
