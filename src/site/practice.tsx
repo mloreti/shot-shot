@@ -30,6 +30,7 @@ function Practice() {
           <ol className="session">{plan.session.map((x) => <li key={x.what}><b>{x.what}</b><b>{x.minutes} min</b><span>{x.drill}</span><small>Goal: {x.goal}</small>
             <details><summary>How to do it</summary>
               {x.setup.map((t) => <p key={t}>{t}</p>)}
+              {x.table && <table className="gaps"><tbody>{x.table.map(([club, back]) => <tr key={club}><th scope="row">{club}</th><td>{back}</td></tr>)}</tbody></table>}
               <ol className="steps">{x.steps.map(([title, how, pass]) => <li key={title}><span><b>{title}</b>{how}{pass && <em>Move on at {pass}.</em>}</span></li>)}</ol>
               {x.back && <p>{x.back}</p>}
               <p><b>Hit the goal two sessions in a row?</b> {x.up}</p>

@@ -4,7 +4,7 @@
  * Where the setup numbers come from (read December 2026). Ball counts and goals are this site's own.
  * - Towel: teachers put it 3 to 6 inches back. https://golf.com/instruction/approach-shots/use-towel-better-ball-striking-peter-kostis/
  *   and https://golf.com/instruction/approach-shots/using-towel-can-help-you-flush-iron-shots/
- * - Strike wedge: a card in the box gives the distance for each club. https://strikewedge.com/products/strike-wedge
+ * - Strike wedge: the maker's placement card. https://strikewedge.com/pages/owners
  * - 70% on the lead foot: https://www.performancegolf.com/blog/how-to-hit-your-golf-irons-pure-with-grant-horvat
  */
 export const plan = {
@@ -12,11 +12,12 @@ export const plan = {
   session: [
     {
       what: 'Irons', minutes: 20, drill: '30 balls, from half swings to full.', goal: '8 of the last 10 clean',
-      setup: ['Strike wedge: use the distance on its card for your club. Closer for wedges, farther for long irons.', 'Or a towel: folded flat, near edge 4 inches behind the ball. That’s about a hand’s width.'],
+      setup: ['Set the strike wedge this far behind the ball. No strike wedge? Use a towel, folded flat, at the same distance.'],
+      table: [['4-iron', '6 in'], ['5-iron', '5½ in'], ['6- and 7-iron', '5 in'], ['8-iron to pitching wedge', '4½ in'], ['Gap and sand wedge', '4 in'], ['Lob wedge', '3½ in'], ['Chip', '3 in']],
       steps: [
-        ['10 half swings', '70% of your weight on your left foot, start to finish.', '8 clean'],
-        ['5 three-quarter swings', 'Same 70%.', '4 clean'],
-        ['5 full swings', 'Normal stance, 80% effort. Get onto your left foot before you hit.', '4 clean'],
+        ['10 half swings', '8-iron, 70% of your weight on your left foot, start to finish.', '8 clean'],
+        ['5 three-quarter swings', '8-iron, same 70%.', '4 clean'],
+        ['5 full swings', '7-iron, normal stance, 80% effort. Get onto your left foot before you hit.', '4 clean'],
         ['10 full swings, no wedge or towel', 'New club and target every ball.', ''],
       ],
       back: 'Two fat in a row? Go back a step.', up: 'Start at the full swings.',
