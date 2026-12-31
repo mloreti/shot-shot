@@ -99,8 +99,11 @@ function HoleCard({ r, h }: { r: Round; h: ScoredHole }) {
 
 export function RoundPage({ r }: { r: Round }) {
   const round = useMemo(() => scoreRound(r), [r]), t = totals(round)
-  // The page is drawn after it loads, so the browser can't find the linked section by itself
-  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView() }, [])
+  // The page is drawn after it loads, so the browser can't find the linked section by itself.
+  // Waits for the font, because text changes height when it arrives.
+  useEffect(() => {
+    if (location.hash) void document.fonts.ready.then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }))
+  }, [])
   return (
     <main>
       <div className="hero"><div className="wrap">

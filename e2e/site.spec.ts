@@ -46,7 +46,12 @@ test('The Gate tells the story of the round', async ({ page }) => {
 test('every page links to the practice plan', async ({ page }) => {
   for (const from of ['./', ...ROUNDS.map((id) => `./${id}/`)]) {
     await page.goto(from)
+    await page.evaluate(() => document.fonts.ready)
     await page.getByRole('link', { name: 'Practice plan' }).click()
-    await expect(page.getByRole('heading', { name: 'Practice plan' }), from).toBeInViewport()
+    // Settles with the plan at the top of the screen, not just passing by
+    const top = () => page.locator('#plan').evaluate((e) => Math.abs(e.getBoundingClientRect().top))
+    await expect.poll(top, { message: from }).toBeLessThan(3)
+    await page.waitForTimeout(700)
+    expect(await top(), from).toBeLessThan(3)
   }
 })
