@@ -27,7 +27,13 @@ function Practice() {
       <div className="wrap cols">
         <section>
           <h2>One hour</h2>
-          <ol className="session">{plan.session.map((x) => <li key={x.what}><b>{x.what}</b><b>{x.minutes} min</b><span>{x.drill}</span><small>Goal: {x.goal}</small></li>)}</ol>
+          <ol className="session">{plan.session.map((x) => <li key={x.what}><b>{x.what}</b><b>{x.minutes} min</b><span>{x.drill}</span><small>Goal: {x.goal}</small>
+            <details><summary>How to do it</summary>
+              {x.setup.map((t) => <p key={t}>{t}</p>)}
+              <ol className="steps">{x.steps.map(([title, how, pass]) => <li key={title}><span><b>{title}</b>{how}{pass && <em>Move on at {pass}.</em>}</span></li>)}</ol>
+              {x.back && <p>{x.back}</p>}
+              <p><b>Hit the goal two sessions in a row?</b> {x.up}</p>
+            </details></li>)}</ol>
         </section>
         <div>
           <section>
@@ -43,7 +49,7 @@ function Practice() {
           </section>
         </div>
       </div>
-      <div className="wrap"><details>
+      <div className="wrap"><details className="numbers">
         <summary>The numbers, from {ROUNDS.length} rounds</summary>
         <p className="hint">Strokes against a Tour player, per nine holes. Some shots are guesses, and {holes} holes is a small sample.</p>
         <dl className="bars">{groups.map((g) => (
