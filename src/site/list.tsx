@@ -18,7 +18,7 @@ function Card({ r }: { r: Round }) {
     <li><a className="card" href={`./${r.id}/`}>
       <CourseMap r={r} round={round} plain />
       <div>
-        <h2>{r.course.name}<small>{r.holes.length} holes{same.length > 1 && `, round ${same.length - same.indexOf(r)}`}</small></h2>
+        <h2>{r.course.name}<small>{same.length > 1 && `Round ${same.length - same.indexOf(r)}, `}{r.holes.length} holes, {r.tees.toLowerCase()} tees</small></h2>
         <p className="tot">{t.score}<small>{versusPar(t.toPar)}</small></p>
         <p className="line">{r.headline}</p>
         <p className="hint"><b>{signed(t.sg)}</b> strokes against a Tour player{lost < 0 && <>, <b>{signed(lost)}</b> of it {LOST[worst]}</>}</p>

@@ -6,9 +6,10 @@ Output: one data file and one small page.
 1. **Get the stops.** `npm run translate -- <garmin link> <course id>` prints every place the watch
    stopped and draws them in `private/stops.svg`. `private/` is ignored by git, because the track holds
    times and heart rate.
-2. **Match stops to shots.** Tees and landing spots are clear. Near greens they are not, and the watch
+2. **Match stops to shots.** Ask which tees were played, and whether the others played different ones: a
+   stop at a forward tee may be a wait, not the shot. Landing spots are clear. Near greens they are not, and the watch
    may be in the bag, away from the ball.
-3. **Ask for the recap:** clubs, yards in, where each approach finished, chips, first putts, score,
+3. **Ask for the recap:** tees, clubs, yards in, where each approach finished, chips, first putts, score,
    penalties, and fairway or rough after each drive. Check that the shots add up to the score.
 4. **The recap wins.** Move the ball or flag so the map matches the yards the player had. Mark every lie
    or distance nobody stated with `guess`.

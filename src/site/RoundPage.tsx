@@ -87,7 +87,7 @@ export function RoundPage({ r }: { r: Round }) {
       <div className="hero"><div className="wrap">
         <a className="all" href="../">All rounds</a>
         <div className="lead">
-          <p className="where">{r.course.name}, {NAMES[r.holes.length] ?? r.holes.length} holes</p>
+          <p className="where">{r.course.name}, {NAMES[r.holes.length] ?? r.holes.length} holes, {r.tees.toLowerCase()} tees</p>
           <p className="big">{t.score}<small>{versusPar(t.toPar)}</small></p>
           <h1>{r.headline}</h1>
           <dl className="facts"><div><dt>Against a Tour player</dt><dd>{signed(t.sg)}</dd></div><div><dt>Greens hit</dt><dd>{t.greens} of {round.length}</dd></div><div><dt>Putts</dt><dd>{t.putts}</dd></div></dl>

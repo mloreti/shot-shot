@@ -74,6 +74,7 @@ const walk: Spot[][] = [
 export const theGate: Round = {
   id: 'the-gate',
   course: course.course as Course,
+  tees: 'White',
   headline: 'The driver held up. The wedges flew long.',
   holes, watch, walk,
   practice: [

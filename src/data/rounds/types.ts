@@ -37,6 +37,8 @@ export interface Round {
   /** Also the folder of its page */
   id: string
   course: Course
+  /** Which tees were played, for telling rounds apart */
+  tees: string
   headline: string
   holes: Hole[]
   /** Yards to the middle of the green by the watch, next to what the player had to the flag */
