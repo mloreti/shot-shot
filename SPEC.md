@@ -7,7 +7,8 @@ A public site that turns a golf round walked with a Garmin watch into strokes ga
   strokes went, every shot at a green, a card per hole, and how it was worked out.
 - **Practice page:** one short plan for all rounds, like a coach would hand over: a cue, a one-hour
   session, steps for the course, and goals for next round. The numbers behind it stay folded away.
-  Round pages don't give practice advice of their own.
+  Round pages don't give practice advice of their own. Each drill can be tracked with one tap per ball.
+  Practice scores stay on the phone, in local storage, and are never sent anywhere.
 - **Translating** happens outside the site, in a conversation: a Garmin link plus the player's recap.
   See `docs/translate-a-round.md`.
 

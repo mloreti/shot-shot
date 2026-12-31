@@ -90,3 +90,32 @@ summary { padding: 10px 0; font-weight: 650; cursor: pointer; }
 .gaps th { text-align: left; font-weight: 450; }
 .gaps td { text-align: right; font-weight: 700; }
 .gaps th, .gaps td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.today { font-weight: 650; }
+.session .past { font-weight: 450; }
+button.plain { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.go { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 12px 0 4px; border-radius: 14px; background: var(--deep); color: #fff; font-weight: 700; text-decoration: none; }
+.session .go { grid-column: 1 / -1; }
+.tracker { min-height: 100dvh; padding: calc(8px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); }
+.tracker .wrap { max-width: 520px; }
+.tracker nav, .tracker .more { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.tracker h1 { margin: 10px 0 6px; font-size: 30px; }
+.tracker .how { margin: 0; font-size: 17px; }
+.call { margin: 16px 0 0; padding: 14px 18px; border-radius: 14px; background: #fff; font-size: 28px; font-weight: 750; }
+.count { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 0; font-size: 92px; line-height: 1; font-weight: 800; font-stretch: 120%; }
+.count small { font-size: 19px; font-weight: 600; font-stretch: 100%; }
+.dots { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.dots i { width: 20px; height: 20px; border-radius: 50%; background: var(--line); }
+.dots .in { background: var(--deep); }
+.dots .out { background: none; border: 3px solid var(--deep); }
+.target { margin: 0; font-weight: 600; }
+.taps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.taps button { min-height: 104px; border: 0; border-radius: 18px; padding: 8px; font: inherit; font-size: 22px; font-weight: 750; cursor: pointer; touch-action: manipulation; }
+.taps button:only-child { grid-column: 1 / -1; }
+.taps .yes { background: var(--deep); color: #fff; }
+.taps .no { background: #fff; color: inherit; }
+.taps button:active { transform: scale(.97); }
+.tracker details { padding-top: 8px; }
+.end { margin-top: 28px; }
+.tracker .where { color: var(--soft); font-weight: 600; }
+.session + button.plain { margin-top: 14px; }

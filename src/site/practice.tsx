@@ -4,6 +4,7 @@ import { plan } from '../data/plan'
 import { ROUNDS } from '../data/rounds'
 import { byCategory, GROUPS, groupTotals, mistakes, scoreRound, sum } from './score'
 import { Sg } from './Sg'
+import { Session, Tracker, useDrill } from './Tracker'
 import './update'
 import './site.css'
 
@@ -17,6 +18,8 @@ const now = mistakes(scored[0]!)
 const COUNTS = [['drives', 'Bad drives'], ['chunks', 'Chunks'], ['threePutts', 'Three-putts']] as const
 
 function Practice() {
+  const drill = useDrill()
+  if (drill) return <Tracker key={drill.id} d={drill} />
   return (
     <main className="practice">
       <div className="hero"><div className="wrap one">
@@ -27,14 +30,7 @@ function Practice() {
       <div className="wrap cols">
         <section>
           <h2>One hour</h2>
-          <ol className="session">{plan.session.map((x) => <li key={x.what}><b>{x.what}</b><b>{x.minutes} min</b><span>{x.drill}</span><small>Goal: {x.goal}</small>
-            <details><summary>How to do it</summary>
-              {x.setup.map((t) => <p key={t}>{t}</p>)}
-              {x.table && <table className="gaps"><tbody>{x.table.map(([club, back]) => <tr key={club}><th scope="row">{club}</th><td>{back}</td></tr>)}</tbody></table>}
-              <ol className="steps">{x.steps.map(([title, how, pass]) => <li key={title}><span><b>{title}</b>{how}{pass && <em>Move on at {pass}.</em>}</span></li>)}</ol>
-              {x.back && <p>{x.back}</p>}
-              <p><b>Hit the goal two sessions in a row?</b> {x.up}</p>
-            </details></li>)}</ol>
+          <Session />
         </section>
         <div>
           <section>
