@@ -1,13 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 import { plan } from '../data/plan'
 import { ROUNDS } from '../data/rounds'
 import { byCategory, GROUPS, groupTotals, mistakes, scoreRound, sum } from './score'
 import { Sg } from './Sg'
+import './update'
 import './site.css'
 
-registerSW({ immediate: true })
+
 const scored = ROUNDS.map((r) => scoreRound(r)), groups = groupTotals(scored), holes = sum(scored.map((r) => r.length))
 const max = Math.max(...groups.map((g) => Math.abs(g.per9)))
 /** Numbered across all courses, oldest first */

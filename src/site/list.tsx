@@ -1,13 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 import { ROUNDS } from '../data/rounds'
 import type { Round } from '../data/rounds/types'
 import { CourseMap } from './Maps'
 import { byCategory, costliest, scoreRound, signed, totals, versusPar } from './score'
+import './update'
 import './site.css'
 
-registerSW({ immediate: true })
+
 const LOST = { ott: 'off the tee', approach: 'on approach shots', short: 'in the short game', putting: 'putting' } as const
 
 function Card({ r }: { r: Round }) {
