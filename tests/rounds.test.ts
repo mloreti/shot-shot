@@ -20,6 +20,9 @@ describe.each(ROUNDS)('$id', (r) => {
       expect(sum(Object.values(byCategory(s)))).toBeCloseTo(sum(s.map((h) => h.sg)), 9)
     }
   })
+  test('practice shares add up', () => {
+    if (r.plan) expect(sum(r.plan.range.map((x) => x.share))).toBe(100)
+  })
   test('can be drawn: every shot off the green has a place, and flags are on mapped greens', () => {
     expect(r.walk).toHaveLength(r.holes.length)
     for (const h of scoreRound(r)) {

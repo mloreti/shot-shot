@@ -46,6 +46,8 @@ export interface Round {
   /** Where the watch went, from each tee to the next, thinned to about 3 yards */
   walk: Spot[][]
   practice: { title: string; text: string }[]
+  /** What the player will work on next. General coaching advice, and the page says so. */
+  plan?: { rule: string; range: { what: string; share: number; how: string }[]; course: string[]; track: string; basis: string }
   /** What was assumed, and where the hole shapes came from */
   notes: string[]
 }

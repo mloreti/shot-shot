@@ -50,6 +50,22 @@ function Finishes({ round }: { round: ScoredHole[] }) {
   )
 }
 
+function Plan({ p }: { p: NonNullable<Round['plan']> }) {
+  return (
+    <section className="plan" id="plan">
+      <h2>Practice plan</h2>
+      <p className="rule">{p.rule}</p>
+      <h3>At the range</h3>
+      <dl>{p.range.map((x) => <div key={x.what}><dt>{x.what}<b>{x.share}%</b></dt><dd>{x.how}</dd></div>)}</dl>
+      <h3>On the course</h3>
+      <ul>{p.course.map((x) => <li key={x}>{x}</li>)}</ul>
+      <h3>Track next round</h3>
+      <p>{p.track}</p>
+      <p className="hint">{p.basis} The drills are general coaching advice, not something the shot data proves.</p>
+    </section>
+  )
+}
+
 function Watch({ r }: { r: Round }) {
   return (
     <section>
@@ -104,7 +120,7 @@ export function RoundPage({ r }: { r: Round }) {
       <div className="wrap cols">
         <div><section className="take"><h2>What to practice</h2>
           {r.practice.map((p) => <p key={p.title}><b>{p.title}</b> {p.text}</p>)}
-        </section><Watch r={r} /></div>
+        </section>{r.plan && <Plan p={r.plan} />}<Watch r={r} /></div>
         <section className="how"><h2>How this was worked out</h2>
           <p>Drive lengths and the spots on the map come from where a GPS watch stopped, so they are approximate: it wasn’t always next to the ball. Yardages into greens, chips and putts come from the player’s recap.</p>
           <p>Flag positions weren’t recorded. Flags are drawn where they match the player’s yardage. Dashed lines and hollow dots were placed from the recap.</p>
