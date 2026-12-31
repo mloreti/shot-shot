@@ -6,12 +6,11 @@ import { putts, type Hole, type Round, type Spot } from './types'
 // the recap wins and the ball or flag is moved to match it. The watch stopped twice near most tees: first
 // at the blue tee, then at the forward tee, where the player waited for the others.
 const holes: Hole[] = [
-  { number: 1, par: 4, pin: [26.17533, -81.69321], note: 'A good drive, then a chunked 4-iron. The recap gives a double but only five of the six shots. The watch stopped again about 165 yards out, so the missing shot is guessed to be there.', shots: [
+  { number: 1, par: 4, pin: [26.17533, -81.69321], note: 'A good drive, then a chunked 4-iron. On from 100 yards, but three putts from about 22 feet made it a double.', shots: [
     { lie: 'tee', distance: 441, what: 'Driver', at: [26.17518, -81.68917] },
     { lie: 'fairway', distance: 194, what: '4-iron, chunked', at: [26.17542, -81.69143], finish: 'short' },
-    { lie: 'fairway', distance: 166, what: 'Missing shot', at: [26.17538, -81.69169], guess: true, byWatch: true, finish: 'short' },
     { lie: 'fairway', distance: 100, what: 'Approach', at: [26.17544, -81.6923], guess: true, finish: 'on' },
-    ...putts(22, 2)] },
+    ...putts(22, 4, 1)] },
   { number: 2, par: 4, pin: [26.17789, -81.69481], note: 'Chunked the first approach, then hit the next one to 20 feet and holed it. The best putt of the round saved par.', shots: [
     { lie: 'tee', distance: 342, what: 'Driver', at: [26.17524, -81.69376] },
     { lie: 'rough', distance: 133, what: 'Approach, chunked', at: [26.17705, -81.69402], finish: 'short' },
@@ -86,14 +85,13 @@ export const theGate2: Round = {
   holes, watch, walk,
   practice: [
     { title: 'Get the driver in play.', text: 'The topped drive on 5 and the miss right on 3 cost about 1.8 strokes between them.' },
-    { title: 'Clean contact with the irons.', text: 'The chunks on 1 and 2 cost about 1.4 strokes. The 8-iron on 6, 162 yards to 12 feet, gained half a stroke.' },
+    { title: 'Clean contact with the irons.', text: 'The chunks on 1 and 2 cost about 1.2 strokes. The 8-iron on 6, 162 yards to 12 feet, gained half a stroke.' },
     { title: 'Get out of the sand in one.', text: 'Hole 8 took three bunker shots, which cost about 1.3 strokes.' },
-    { title: 'Putting held up.', text: 'It lost only 0.4, helped by the 20-footer on 2. The one three-putt started 70 feet away.' },
+    { title: 'Avoid three-putts.', text: 'The ones on 1 and 7 cost about 1.8 strokes. The putts on the other seven holes gained 0.4, thanks to the 20-footer on 2.' },
   ],
   notes: [
-    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed. On hole 1 the whole shot is a guess, and on hole 4 the first putt is set at 15 feet.',
-    'Where the recap had no yardage, the distance is from the watch and marked ~. Second putts nobody measured are set at 1 or 2 feet, which doesn’t change the putting total.',
-    'If hole 1 was really five shots, the score is 43 and the loss is one stroke smaller.',
+    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed. On hole 4 the first putt is set at 15 feet.',
+    'Where the recap had no yardage, the distance is from the watch and marked ~. Second putts nobody measured are set at 1 to 4 feet, which doesn’t change the putting total.',
     'Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.',
   ],
 }

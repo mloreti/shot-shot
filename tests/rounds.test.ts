@@ -42,7 +42,7 @@ test('The Gate matches what the player said', () => {
 test('the second round at The Gate matches what the player said', () => {
   const s = scoreRound(ROUNDS.find((r) => r.id === 'the-gate-2')!)
   expect(s.map((h) => h.score - h.hole.par)).toEqual([2, 0, 2, 1, 2, 0, 1, 1, 0])
-  expect(totals(s)).toMatchObject({ score: 44, toPar: 9, putts: 17, greens: 3 })
+  expect(totals(s)).toMatchObject({ score: 44, toPar: 9, putts: 18, greens: 3 })
   for (const h of s) for (const x of h.shots) {
     // Hole 6 bends, so from the tee it plays longer than a straight line
     if (x.spot && !(h.hole.number === 6 && x.lie === 'tee')) expect(Math.abs(distanceYd(x.spot, h.pin) - x.distance), `hole ${h.hole.number}, ${x.what}`).toBeLessThan(3)
