@@ -4,7 +4,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { ROUNDS } from '../data/rounds'
 import type { Round } from '../data/rounds/types'
 import { CourseMap } from './Maps'
-import { byCategory, costliest, NAMES, scoreRound, signed, totals, versusPar } from './score'
+import { byCategory, costliest, scoreRound, signed, totals, versusPar } from './score'
 import './site.css'
 
 registerSW({ immediate: true })
