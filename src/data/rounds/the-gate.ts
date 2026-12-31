@@ -1,33 +1,10 @@
-import type { Lie } from '../../domain/types'
+import course from '../courses/the-gate.json'
+import type { Course } from '../../domain/types'
+import { putts, type Hole, type Round, type Spot } from './types'
 
-/**
- * One round, from the player's own recap plus ball positions read from a GPS watch track. Where the two
- * differ, the recap wins and the ball or flag is moved to match it.
- * Kept out on purpose, because the repo is public: name, date, times, heart rate and anything off the course.
- */
-type Spot = [lat: number, lng: number]
-export interface StoryShot {
-  lie: Lie
-  /** Yards off the green, feet on it */
-  distance: number
-  what: string
-  at?: Spot
-  /** The player did not say: the lie was read from the map or assumed, or the distance was assumed */
-  guess?: true
-  /** How far it went, where the player said */
-  wentYd?: number
-  /** Position drawn from the recap, not from the watch */
-  placed?: true
-  /** Where a shot at the green finished */
-  finish?: 'short' | 'on' | 'long'
-  result?: string
-}
-export interface StoryHole { number: number; par: number; /** Drawn on the green at the yardage the player had in, not a recorded position */
-  pin: Spot; past?: true; shots: StoryShot[]; note: string }
-
-const putts = (...ft: number[]): StoryShot[] => ft.map((distance) => ({ lie: 'green', distance, what: 'Putt' }))
-
-export const HOLES: StoryHole[] = [
+// Positions come from a GPS watch track, everything else from the player's recap. Where the two differ,
+// the recap wins and the ball or flag is moved to match it.
+const holes: Hole[] = [
   { number: 1, par: 4, pin: [26.17529, -81.69314], note: 'Drive in the rough, then 130 yards to 18 feet and two putts, the first one uphill.', shots: [
     { lie: 'tee', distance: 372, what: 'Driver', at: [26.17512, -81.68975] },
     { lie: 'rough', distance: 130, what: 'Approach', at: [26.17503, -81.69199], finish: 'on' },
@@ -71,8 +48,7 @@ export const HOLES: StoryHole[] = [
     ...putts(10, 2)] },
 ]
 
-/** Yards to the middle of the green by the watch, next to what the player had to the flag */
-export const WATCH: { hole: number; shot: string; watchYd: number; playerYd: number }[] = [
+const watch: Round['watch'] = [
   { hole: 1, shot: 'Approach', watchYd: 141, playerYd: 130 },
   { hole: 2, shot: 'Wedge', watchYd: 62, playerYd: 56 },
   { hole: 3, shot: 'Approach', watchYd: 192, playerYd: 218 },
@@ -83,8 +59,7 @@ export const WATCH: { hole: number; shot: string; watchYd: number; playerYd: num
   { hole: 9, shot: 'Wedge', watchYd: 83, playerYd: 78 },
 ]
 
-/** Where the watch went, from each tee to the next, thinned to about 3 yards. It rode in the bag, not always next to the ball. */
-export const WALK: Spot[][] = [
+const walk: Spot[][] = [
   [[26.17513, -81.68974], [26.17513, -81.69034], [26.17505, -81.69092], [26.17508, -81.69169], [26.17502, -81.69196], [26.17495, -81.69183], [26.1751, -81.692], [26.17543, -81.69281], [26.17514, -81.69307], [26.17526, -81.69339], [26.17548, -81.6937], [26.17537, -81.69389], [26.17559, -81.69379]],
   [[26.17559, -81.69379], [26.17623, -81.69422], [26.17641, -81.69427], [26.17663, -81.69444], [26.17723, -81.69452], [26.17742, -81.69444], [26.17784, -81.69447], [26.17797, -81.69458], [26.17796, -81.69452], [26.17812, -81.69509], [26.17823, -81.69518], [26.1787, -81.6953]],
   [[26.1787, -81.6953], [26.17887, -81.69539], [26.17963, -81.69547], [26.17983, -81.69538], [26.17989, -81.69529], [26.18006, -81.69524], [26.18012, -81.69512], [26.18019, -81.69508], [26.18045, -81.69533], [26.18056, -81.69519], [26.18067, -81.69514], [26.18143, -81.69501], [26.18182, -81.69502], [26.18191, -81.69495], [26.18188, -81.69495], [26.18191, -81.69524], [26.18204, -81.69545], [26.18264, -81.69547], [26.18277, -81.69542], [26.18309, -81.69518], [26.18345, -81.69508], [26.1836, -81.69527], [26.18395, -81.6949], [26.18401, -81.69473], [26.18386, -81.69459], [26.18369, -81.69456]],
@@ -95,3 +70,20 @@ export const WALK: Spot[][] = [
   [[26.17814, -81.69388], [26.17808, -81.69379], [26.17742, -81.6935], [26.17709, -81.69321], [26.17681, -81.69311], [26.17638, -81.69325], [26.17636, -81.6933], [26.17618, -81.69328], [26.17614, -81.69331], [26.17615, -81.69323], [26.17597, -81.69321], [26.17578, -81.69328], [26.17597, -81.69283], [26.17618, -81.69259], [26.17645, -81.69242]],
   [[26.17645, -81.69242], [26.17628, -81.69123], [26.17623, -81.69111], [26.17615, -81.69102], [26.17609, -81.69078], [26.17616, -81.69033], [26.17615, -81.69], [26.17583, -81.68946], [26.17589, -81.68935]],
 ]
+
+export const theGate: Round = {
+  id: 'the-gate',
+  course: course.course as Course,
+  headline: 'The driver held up. The wedges flew long.',
+  holes, watch, walk,
+  practice: [
+    { title: 'Distance control from 30 to 80 yards.', text: 'Pick three distances, such as 30, 50 and 80, and learn a swing that carries each one. Long was the miss every time.' },
+    { title: 'Leave the driver alone.', text: 'Seven drives cost little, even against a Tour player.' },
+    { title: 'Putting was steady.', text: 'No three-putts. Most of what it lost came from two missed 10-footers.' },
+  ],
+  notes: [
+    '* The lie or chip length wasn’t recorded. Lies were read from the map or assumed, and chips were set at 15 yards. The total barely depends on this, but the split between approach and short game could move by about 0.8.',
+    'On hole 3 the flag was at the very back, so it is drawn there. The map makes that approach about 202 yards. The player had 218, which is used here.',
+    'Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.',
+  ],
+}

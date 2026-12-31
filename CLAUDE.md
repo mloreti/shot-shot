@@ -1,61 +1,39 @@
-# Shot Shot (working name)
+# Shot Shot
 
-Personal golf analytics PWA: shows where strokes are lost and what to
-practice. Rounds are entered after play, on a phone. `SPEC.md` is the source
-of truth, including the scope of each phase.
+A public site that turns a Garmin walk plus the player's recap into strokes gained. The index lists
+translated rounds and each round has a page. `SPEC.md` is the source of truth.
+To add a round, follow `docs/translate-a-round.md`.
 
 ## Working rules
 
-- One phase at a time. Get the plan approved before coding. At the end of a
-  phase: run tests, explain how to try it on a phone, stop.
-- Never invent benchmark data, API endpoints or course data. Read current
-  docs and cite sources in the repo. Ask if stuck.
-- Commit after each working step. Never commit API keys.
+- Never invent benchmark, course or round data. Cite sources in the repo. Ask if stuck.
+- Commit after each working step. Never commit API keys or anything from `private/`.
+- Pushing to `main` tests and deploys to GitHub Pages.
 
 ## Invariants
 
-- A shot's end is derived from the next shot's start. Never store or ask for
-  it twice.
+- A shot's end is the next shot's start. Never store or ask for it twice.
 - SG = expected(start) - expected(end) - 1 - penalties; holed = 0 expected.
-- For every completed hole, total SG = expected(first shot) - hole score.
-- Yards off the green, feet on it. Keep units explicit in field names.
-- Dexie schema changes always get a new version and a migration.
-- Changing the benchmark recalculates all past rounds: SG is derived, not stored.
-- The target-handicap baseline is always labeled "estimated".
-- No backend or login. Hosted on GitHub Pages. The app must work offline once installed.
+- For every hole, total SG = expected(first shot) - hole score.
+- Yards off the green, feet on it.
+- SG is derived when the page loads, never stored.
+- The scratch comparison is always labeled "estimated".
+- The player's recap beats the watch. Anything neither one said is marked as a guess on the page.
+- The repo and site are public: no names, dates, times, heart rate, handicap, activity links, or track
+  away from the course.
 
 ## Stack
 
-React, strict TypeScript, Vite, vite-plugin-pwa, Dexie, MapLibre GL (loaded only
-when a map opens), Vitest, Playwright.
+React, strict TypeScript, Vite (one HTML page per round), vite-plugin-pwa (offline, updates by itself),
+Vitest, Playwright.
 
 - `npm test` logic, `npm run e2e` browser tests (builds first), `npm run typecheck`
-- `src/domain` pure logic, `src/actions.ts` every change to a round (undoable),
-  `src/db.ts` storage, `src/ui` screens, `src/data` editable CSV tables
-- Pushing to `main` tests and deploys to GitHub Pages
-
-## Decisions
-
-- A gimme counts as one holed putt. A picked-up hole keeps its score but is
-  left out of strokes gained and stats.
-- "Short-sided" is an optional flag on approaches that miss the green.
-- The repo is public: keep the owner's personal details out of it.
-- Map sources, terms and measuring rules: `docs/map-sources.md`. The photo layer
-  is online only: never cache its tiles.
-- A course (holes, lines, shapes) is one record in `courses`. Rounds link to it by id.
-- A typed distance beats the map: correcting one clears the old map position.
-- Ready-made courses ship in `src/data/courses` (listed in `src/library.ts`, sources in
-  `docs/map-sources.md`). Don't say who plays them. Other tests use made-up layouts.
-- `/the-gate/` is a one-off page about one round (`src/story`, data in
-  `src/data/rounds`), scored by the app's own code. The player's yardages beat the
-  watch. Never add a name, date, times or heart rate to it.
-- Phase 2: the owner's first course was recently rebuilt, so check the age of
-  map and satellite data before trusting it.
+- `src/domain` pure logic, `src/data` benchmark tables, courses and rounds, `src/site` pages,
+  `tools` for translating
 
 ## Design
 
-- Green and orange mean strokes gained and lost, nothing else, and always come
-  with a sign or arrow. Pine marks panels, chosen items and main actions.
-- No outlined boxes: white cards on cool gray, one dark panel per screen.
-- Archivo is bundled in `src/assets` so it works offline. Light theme only, for sun.
-- Entry must fit one phone screen (the browser tests check this).
+- Green and orange mean strokes gained and lost, nothing else, and always come with a sign.
+- The course is drawn in muted pine. No outlined boxes.
+- Archivo is bundled in `src/assets` so it works offline. Light theme only.
+- Pages must fit a 320 px phone without sideways scrolling (tested).

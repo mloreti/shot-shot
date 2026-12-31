@@ -1,0 +1,40 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { describe, expect, test } from 'vitest'
+import { ROUNDS } from '../src/data/rounds'
+import { distanceYd, lieAt } from '../src/domain/geo'
+import { byCategory, scoreRound, scratch, sum, totals, tour } from '../src/site/score'
+
+test('every round has its own page and id', () => {
+  expect(new Set(ROUNDS.map((r) => r.id)).size).toBe(ROUNDS.length)
+  for (const r of ROUNDS) {
+    expect(existsSync(`${r.id}/index.html`), `${r.id}/index.html`).toBe(true)
+    expect(readFileSync(`${r.id}/index.html`, 'utf8')).toContain(`data-round="${r.id}"`)
+  }
+})
+
+describe.each(ROUNDS)('$id', (r) => {
+  test('strokes gained add up, hole by hole and by category', () => {
+    for (const e of [tour, scratch]) {
+      const s = scoreRound(r, e)
+      for (const h of s) expect(h.sg).toBeCloseTo(e(h.shots[0]!.lie, h.shots[0]!.distance) - h.score, 9)
+      expect(sum(Object.values(byCategory(s)))).toBeCloseTo(sum(s.map((h) => h.sg)), 9)
+    }
+  })
+  test('can be drawn: every shot off the green has a place, and flags are on mapped greens', () => {
+    expect(r.walk).toHaveLength(r.holes.length)
+    for (const h of scoreRound(r)) {
+      if (r.course.features.some((f) => f.kind === 'green' && f.hole === h.hole.number)) expect(lieAt(r.course, h.pin), `flag ${h.hole.number}`).toBe('green')
+      for (const s of h.shots) expect(!!s.spot, `hole ${h.hole.number}, ${s.what}`).toBe(s.lie !== 'green')
+    }
+  })
+})
+
+test('The Gate matches what the player said', () => {
+  const s = scoreRound(ROUNDS.find((r) => r.id === 'the-gate')!)
+  expect(s.map((h) => h.score)).toEqual([4, 4, 6, 4, 5, 4, 3, 4, 5])
+  expect(totals(s)).toMatchObject({ score: 39, toPar: 4, putts: 16, greens: 4 })
+  for (const h of s) for (const x of h.shots.slice(1)) {
+    // Hole 3: the player had 218 to a back flag, and the traced green only reaches back to about 202
+    if (x.finish) expect(Math.abs(distanceYd(x.spot!, h.pin) - x.distance), `hole ${h.hole.number}, ${x.what}`).toBeLessThan(h.hole.number === 3 ? 17 : 3)
+  }
+})

@@ -24,7 +24,5 @@ limits: `benchmark-sources.md`.
    (90 - tour total).
 
 Steps 4 and 5 decide how strokes divide between parts of the game. The total is
-calibrated; **the division is an assumption**. "Practice next" therefore
-recomputes its ranking with two other divisions that hit the same total (one
-weighted to the long game, one to the short game and putting) and warns when
-the top area changes.
+calibrated; **the division is an assumption**, so the site labels the comparison
+"estimated". The site uses handicap 0 (scratch).

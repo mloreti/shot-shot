@@ -55,8 +55,7 @@ adjustment for par, course rating or slope stated in the article.
 
 An 18-hole average fixes the total, not how it divides between driving,
 approach, short game and putting. Only putting has published amateur anchors
-here, so the split of the rest is an assumption, and "Practice next" depends
-on it. The app must say so.
+here, so the split of the rest is an assumption. The site must say so.
 
 ## Not used
 

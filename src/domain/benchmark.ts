@@ -54,24 +54,12 @@ export function interpolate(points: { distance: number; strokes: number }[], d: 
 export const tourExpected = (table: Table): Expected => (lie, d) => interpolate(table[lie], d)
 
 const AVERAGES = rows(averagesCsv).map(([h, s]) => ({ distance: Number(h), strokes: Number(s) }))
-export const MAX_HANDICAP = AVERAGES[AVERAGES.length - 1]!.distance
 /** Typical average score (not best score) for a handicap */
 export const averageScore = (handicap: number) => interpolate(AVERAGES, handicap)
 
 const REFERENCE = rows(referenceCsv).map(([, yd, n]) => ({ yd: Number(yd), count: Number(n) }))
 /** Expected 18-hole total on the reference course */
 export const referenceTotal = (e: Expected) => REFERENCE.reduce((t, h) => t + h.count * e('tee', h.yd), 0)
-
-/**
- * How the extra strokes are shared out. `power` above 1 puts more of them in
- * the long game, below 1 in the short game. `putting` scales the putting part.
- */
-export interface Split { power: number; putting: number }
-export const DEFAULT_SPLIT: Split = { power: 1, putting: 1 }
-export const ALTERNATIVE_SPLITS: Split[] = [
-  { power: 1.5, putting: 0.5 },
-  { power: 0.5, putting: 1.5 },
-]
 
 /**
  * Broadie (2012) p. 152: a golfer averaging 90 holes half their putts from
@@ -86,15 +74,15 @@ function stretchFor90(ft: number): number {
 }
 
 /** ESTIMATED baseline for a handicap. Method: docs/benchmark-method.md */
-export function targetExpected(tour: Expected, handicap: number, split: Split = DEFAULT_SPLIT): Expected {
+export function targetExpected(tour: Expected, handicap: number): Expected {
   const base = referenceTotal(tour)
   const extra = averageScore(handicap) - base
-  const weight = REFERENCE.reduce((t, h) => t + h.count * (tour('tee', h.yd) - 1) ** split.power, 0)
+  const weight = REFERENCE.reduce((t, h) => t + h.count * (tour('tee', h.yd) - 1), 0)
   const k = extra / weight
-  const skill = (extra / (90 - base)) * split.putting
+  const skill = extra / (90 - base)
   return (lie, d) => {
     if (lie === 'green') return tour('green', d * Math.max(0.5, 1 + skill * (stretchFor90(d) - 1)))
     const t = tour(lie, d)
-    return t + k * (t - 1) ** split.power
+    return t + k * (t - 1)
   }
 }

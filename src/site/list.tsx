@@ -1,0 +1,29 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { registerSW } from 'virtual:pwa-register'
+import { ROUNDS } from '../data/rounds'
+import type { Round } from '../data/rounds/types'
+import { CourseMap } from './Maps'
+import { byCategory, costliest, NAMES, scoreRound, signed, totals, versusPar } from './score'
+import './site.css'
+
+registerSW({ immediate: true })
+const LOST = { ott: 'off the tee', approach: 'on approach shots', short: 'in the short game', putting: 'putting' } as const
+
+function Card({ r }: { r: Round }) {
+  const round = scoreRound(r), t = totals(round), [worst, lost] = costliest(byCategory(round))
+  return (
+    <li><a className="card" href={`./${r.id}/`}>
+      <CourseMap r={r} round={round} plain />
+      <div>
+        <h2>{r.course.name}<small>{r.holes.length} holes</small></h2>
+        <p className="tot">{t.score}<small>{versusPar(t.toPar)}</small></p>
+        <p className="line">{r.headline}</p>
+        <p className="hint"><b>{signed(t.sg)}</b> strokes against a Tour player{lost < 0 && <>, <b>{signed(lost)}</b> of it {LOST[worst]}</>}</p>
+      </div>
+    </a></li>
+  )
+}
+createRoot(document.getElementById('root')!).render(<StrictMode>
+  <main className="wrap list"><header><p>Shot Shot</p><h1>Rounds</h1></header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
+</StrictMode>)

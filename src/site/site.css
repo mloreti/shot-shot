@@ -45,5 +45,16 @@ figure{margin-top:26px}figcaption{font-size:14px;color:var(--pale);margin-top:8p
 .score{text-align:right;line-height:1}.score b{font-size:34px;font-weight:780;letter-spacing:-.03em}.score small{margin-top:3px}
 .hole ol{list-style:none;margin-top:auto}.hole li,.sumline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);line-height:1.3;font-weight:560}.sumline{font-weight:680;border-top:2px solid var(--ink)}
 .how p{font-size:15.5px;color:var(--soft)}.take p{font-size:18px}.wrap:last-child{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
-@media(min-width:860px){.hero{padding:44px 0}.hero .wrap{display:grid;grid-template-columns:1fr minmax(0,460px);gap:48px;align-items:center}figure{margin:0}.big{font-size:230px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;align-items:start}section{padding-top:64px}}
+@media(min-width:860px){.hero .all{grid-column:1/-1;margin:-20px 0 -20px;justify-self:start}.hero{padding:44px 0}.hero .wrap{display:grid;grid-template-columns:1fr minmax(0,460px);gap:48px;align-items:center}figure{margin:0}.big{font-size:230px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;align-items:start}section{padding-top:64px}}
 @media(prefers-reduced-motion:reduce){.trace{animation:none;stroke-dashoffset:0}.track i{transition:none}html{scroll-behavior:auto}}
+
+.all{display:inline-flex;align-items:center;min-height:44px;margin-top:-14px;font-size:15px;font-weight:620;color:var(--pale);text-underline-offset:3px}
+.list{padding-top:calc(30px + env(safe-area-inset-top));padding-bottom:calc(48px + env(safe-area-inset-bottom))}.list header p{color:var(--soft);font-weight:560}
+.list h1{font-size:clamp(52px,15vw,84px);line-height:.95;font-weight:800;font-stretch:125%;letter-spacing:-.045em;margin:6px 0 28px}
+.list ul{list-style:none;margin:0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
+.card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);background:var(--card);border-radius:18px;overflow:hidden;text-decoration:none;height:100%}
+.card .map{height:100%;padding:12px 8px}.card .trace{stroke-width:9;animation:none;stroke-dashoffset:0}.card>div{padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:19px;line-height:1.2;letter-spacing:-.01em;font-stretch:100%}.card h2 small{display:block}
+.tot{font-size:72px;line-height:.85;font-weight:800;font-stretch:120%;letter-spacing:-.055em;display:flex}.tot small{font-size:22px;line-height:1;font-weight:700;letter-spacing:-.01em;margin-left:.5em}
+.card .line{font-weight:640;line-height:1.25;text-wrap:balance}.card .hint{line-height:1.35;margin-top:auto}.card .hint b{color:var(--ink)}
+@media(hover:hover){.card:hover .line{text-decoration:underline;text-underline-offset:3px}}

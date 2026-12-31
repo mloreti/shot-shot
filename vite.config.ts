@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -7,17 +8,17 @@ const base = '/shot-shot/'
 
 export default defineConfig({
   base,
-  // The app, plus a one-off page about a single round at /the-gate/
-  build: { rollupOptions: { input: ['index.html', 'the-gate/index.html'] } },
+  // The list of rounds, plus one page per round: any folder here with an index.html
+  build: { rollupOptions: { input: ['index.html', ...readdirSync('.').filter((d) => !['dist', 'public', 'node_modules'].includes(d) && existsSync(`${d}/index.html`)).map((d) => `${d}/index.html`)] } },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallbackDenylist: [/\/the-gate(\/|$)/] },
+      registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallback: null },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Shot Shot', short_name: 'Shot Shot',
-        description: 'See where you lose strokes and what to practice.',
+        description: 'Rounds of golf, from a Garmin walk to strokes gained.',
         id: base, start_url: base, scope: base, display: 'standalone', orientation: 'portrait',
         background_color: '#f3f5f3', theme_color: '#f3f5f3',
         icons: [
