@@ -58,3 +58,6 @@ figure{margin-top:26px}figcaption{font-size:14px;color:var(--pale);margin-top:8p
 .tot{font-size:72px;line-height:.85;font-weight:800;font-stretch:120%;letter-spacing:-.055em;display:flex}.tot small{font-size:22px;line-height:1;font-weight:700;letter-spacing:-.01em;margin-left:.5em}
 .card .line{font-weight:640;line-height:1.25;text-wrap:balance}.card .hint{line-height:1.35;margin-top:auto}.card .hint b{color:var(--ink)}
 @media(hover:hover){.card:hover .line{text-decoration:underline;text-underline-offset:3px}}
+
+/* Two 4s run into each other at the headline spacing */
+.big, .tot { letter-spacing: 0; }

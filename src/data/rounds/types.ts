@@ -13,6 +13,8 @@ export interface Shot extends Played {
   at?: Spot
   /** The player did not say: the lie was read from the map or assumed, or the distance was assumed */
   guess?: true
+  /** The yards left were measured by the watch, because the player did not say. Shown with a ~. */
+  byWatch?: true
   /** How far it went, where the player said */
   wentYd?: number
   /** Position drawn from the recap, not from the watch */

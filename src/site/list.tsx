@@ -12,11 +12,13 @@ const LOST = { ott: 'off the tee', approach: 'on approach shots', short: 'in the
 
 function Card({ r }: { r: Round }) {
   const round = scoreRound(r), t = totals(round), [worst, lost] = costliest(byCategory(round))
+  // Rounds at the same course are numbered, oldest first, because dates stay off the site
+  const same = ROUNDS.filter((x) => x.course.name === r.course.name)
   return (
     <li><a className="card" href={`./${r.id}/`}>
       <CourseMap r={r} round={round} plain />
       <div>
-        <h2>{r.course.name}<small>{r.holes.length} holes</small></h2>
+        <h2>{r.course.name}<small>{r.holes.length} holes{same.length > 1 && `, round ${same.length - same.indexOf(r)}`}</small></h2>
         <p className="tot">{t.score}<small>{versusPar(t.toPar)}</small></p>
         <p className="line">{r.headline}</p>
         <p className="hint"><b>{signed(t.sg)}</b> strokes against a Tour player{lost < 0 && <>, <b>{signed(lost)}</b> of it {LOST[worst]}</>}</p>

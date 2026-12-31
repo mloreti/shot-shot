@@ -28,7 +28,7 @@ test('lists every round and opens one, on a small phone and offline', async ({ p
 
 test('The Gate tells the story of the round', async ({ page }) => {
   await page.goto('./')
-  const card = page.locator('.card', { hasText: 'The Gate' })
+  const card = page.locator('.card[href="./the-gate/"]')
   await expect(card).toContainText('39')
   await card.click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('The driver held up')

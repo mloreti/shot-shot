@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
-import type { Round } from '../data/rounds/types'
+import type { Round, Shot } from '../data/rounds/types'
 import type { Category } from '../domain/types'
-import { CourseMap, HoleMap } from './Maps'
+import { about, CourseMap, HoleMap } from './Maps'
 import { byCategory, costliest, NAMES, scoreRound, scratch, signed, sum, totals, tour, versusPar, type ScoredHole } from './score'
 
 const CATS: [Category, string][] = [['ott', 'Off the tee'], ['approach', 'Approach'], ['short', 'Short game'], ['putting', 'Putting']]
 const COST: Record<Category, string> = { ott: 'Tee shots', approach: 'Approach shots', short: 'The short game', putting: 'Putting' }
 const RESULT: Record<number, string> = { [-2]: 'Eagle', [-1]: 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double' }
+/** Yards left, with a ~ when only the watch measured them */
+const yards = (s: Shot) => (s.byWatch ? about(s.distance) : `${s.distance}`)
 const LIE = { tee: 'tee', fairway: 'fairway', rough: 'rough', sand: 'bunker', recovery: 'trees', green: 'green' } as const
 const Sg = ({ v, digits = 1 }: { v: number; digits?: number }) => <span className={`sg ${v > 0.05 ? 'up' : v < -0.05 ? 'down' : ''}`}>{signed(v, digits)}</span>
 
@@ -38,8 +40,8 @@ function Finishes({ round }: { round: ScoredHole[] }) {
       <div className="scroll"><table className="fin">
         <thead><tr><th scope="col">From</th><th scope="col">Short or wide</th><th scope="col">On</th><th scope="col">Long</th><th scope="col">Gained</th></tr></thead>
         <tbody>{rows.map((r) => (
-          <tr key={`${r.hole}-${r.distance}`} className={r === wedges[wedges.length - 1] ? 'cut' : ''}><th scope="row">{r.distance} yd<small>Hole {r.hole}</small></th>
-            {(['short', 'on', 'long'] as const).map((z) => <td key={z} className={`z-${z}`}>{r.finish === z && <><i className="dot" /><small>{r.result?.replace(/^Missed (.)/, (_, c: string) => c.toUpperCase()) ?? (r.next.lie === 'green' ? `${r.next.distance} ft` : `${r.next.distance} yd left`)}</small></>}</td>)}
+          <tr key={`${r.hole}-${r.distance}`} className={r === wedges[wedges.length - 1] ? 'cut' : ''}><th scope="row">{yards(r)} yd<small>Hole {r.hole}</small></th>
+            {(['short', 'on', 'long'] as const).map((z) => <td key={z} className={`z-${z}`}>{r.finish === z && <><i className="dot" /><small>{r.result?.replace(/^Missed (.)/, (_, c: string) => c.toUpperCase()) ?? (r.next.lie === 'green' ? `${r.next.distance} ft` : `${yards(r.next)} yd left`)}</small></>}</td>)}
             <td><Sg v={r.sg} /></td></tr>
         ))}</tbody>
       </table></div>
@@ -70,7 +72,7 @@ function HoleCard({ r, h }: { r: Round; h: ScoredHole }) {
         <header><h3>Hole {h.hole.number}<small>Par {h.hole.par}, {h.shots[0]!.distance} yd</small></h3><p className="score"><b>{h.score}</b><small>{RESULT[over] ?? versusPar(over)}</small></p></header>
         <p>{h.hole.note}</p>
         <ol>{off.map((s, i) => { const n = h.shots[i + 1]!; return (
-          <li key={i}><span>{s.what}{i > 0 && `, ${s.lie === 'fairway' && s.distance === 20 ? '60 ft' : `${s.distance} yd`}`}<small>{s.result ?? (n.lie === 'green' ? `To ${n.distance} ft` : `${n.distance} yd left, ${LIE[n.lie]}`)}{n.guess && !s.result ? '*' : ''}</small></span><Sg v={s.sg} digits={2} /></li>) })}
+          <li key={i}><span>{s.what}{i > 0 && `, ${s.lie === 'fairway' && s.distance === 20 ? '60 ft' : `${yards(s)} yd`}${s.guess && h.shots[i - 1]!.result ? `, ${LIE[s.lie]}*` : ''}`}<small>{s.result ?? (n.lie === 'green' ? `To ${n.distance} ft` : `${yards(n)} yd left, ${LIE[n.lie]}`)}{n.guess && !s.result ? '*' : ''}</small></span><Sg v={s.sg} digits={2} /></li>) })}
           {putts.length > 0 && <li><span>{NAMES[putts.length]![0]!.toUpperCase() + NAMES[putts.length]!.slice(1)} putt{putts.length > 1 && 's'}<small>From {putts[0]!.distance} ft</small></span><Sg v={sum(putts.map((s) => s.sg))} digits={2} /></li>}</ol>
         <p className="sumline"><span>Against a Tour player</span><Sg v={h.sg} digits={2} /></p>
       </div>

@@ -1,0 +1,97 @@
+import course from '../courses/the-gate.json'
+import type { Course } from '../../domain/types'
+import { putts, type Hole, type Round, type Spot } from './types'
+
+// Positions come from a GPS watch track, everything else from the player's recap. Where the two differ,
+// the recap wins and the ball or flag is moved to match it.
+const holes: Hole[] = [
+  { number: 1, par: 4, pin: [26.17533, -81.69321], note: 'A good drive, then a chunked 4-iron. The recap gives a double but only five of the six shots. The watch stopped again about 165 yards out, so the missing shot is guessed to be there.', shots: [
+    { lie: 'tee', distance: 369, what: 'Driver', at: [26.17509, -81.68983] },
+    { lie: 'fairway', distance: 194, what: '4-iron, chunked', at: [26.17542, -81.69143], finish: 'short' },
+    { lie: 'fairway', distance: 166, what: 'Missing shot', at: [26.17538, -81.69169], guess: true, byWatch: true, finish: 'short' },
+    { lie: 'fairway', distance: 100, what: 'Approach', at: [26.17544, -81.6923], guess: true, finish: 'on' },
+    ...putts(22, 2)] },
+  { number: 2, par: 4, pin: [26.17789, -81.69481], note: 'Chunked the first approach, then hit the next one to 20 feet and holed it. The best putt of the round saved par.', shots: [
+    { lie: 'tee', distance: 292, what: 'Driver', at: [26.17563, -81.6939] },
+    { lie: 'rough', distance: 133, what: 'Approach, chunked', at: [26.17705, -81.69402], finish: 'short' },
+    { lie: 'fairway', distance: 67, what: 'Wedge', at: [26.17755, -81.69432], guess: true, finish: 'on' },
+    ...putts(20)] },
+  { number: 3, par: 5, pin: [26.1834, -81.69535], past: true, note: 'Right off the tee and a punch out. The 3-wood went left into trouble, and a 7-iron into the wind came up short.', shots: [
+    { lie: 'tee', distance: 573, what: 'Driver', at: [26.17869, -81.69535], result: 'Missed right, had to punch out' },
+    { lie: 'recovery', distance: 388, what: '7-iron, punched out', at: [26.18025, -81.6948], byWatch: true },
+    { lie: 'rough', distance: 311, what: '3-wood', at: [26.18085, -81.6954], guess: true, result: 'Missed left' },
+    { lie: 'rough', distance: 155, what: '7-iron, into the wind', at: [26.18213, -81.69546], finish: 'short' },
+    { lie: 'fairway', distance: 30, what: 'Pitch', at: [26.18318, -81.69523], guess: true, finish: 'long', result: 'On, 30 ft past' },
+    ...putts(30, 2)] },
+  { number: 4, par: 3, pin: [26.18248, -81.69436], note: 'A 7-iron over the bunker, into the rough. Chip and two putts.', shots: [
+    { lie: 'tee', distance: 156, what: '7-iron', at: [26.18376, -81.69447], finish: 'short', result: 'Missed right' },
+    { lie: 'rough', distance: 23, what: 'Chip', at: [26.18257, -81.69454], byWatch: true },
+    { ...putts(15)[0]!, guess: true }, ...putts(2)] },
+  { number: 5, par: 4, pin: [26.18139, -81.68986], note: 'A topped driver, the costliest swing of the round. A 7-iron back to the fairway and a 3-wood from 230 got it close to the green.', shots: [
+    { lie: 'tee', distance: 412, what: 'Driver, topped', at: [26.18213, -81.69354] },
+    { lie: 'rough', distance: 345, what: '7-iron', at: [26.18189, -81.69297], byWatch: true },
+    { lie: 'fairway', distance: 230, what: '3-wood', at: [26.18172, -81.69193], finish: 'short', result: 'Short right' },
+    { lie: 'rough', distance: 20, what: 'Chip', at: [26.18134, -81.69004], guess: true },
+    ...putts(20, 2)] },
+  { number: 6, par: 4, pin: [26.18065, -81.69316], note: 'The best approach of the round: 8-iron from 162 yards in the rough to 12 feet. The birdie putt missed on the high side.', shots: [
+    { lie: 'tee', distance: 316, what: 'Driver', at: [26.18077, -81.69027] },
+    { lie: 'rough', distance: 162, what: '8-iron', at: [26.18135, -81.6919], finish: 'on' },
+    ...putts(12, 1)] },
+  { number: 7, par: 3, pin: [26.17905, -81.69445], past: true, note: 'The laser said 167 but it played 150, so the 7-iron ran to the far end. Three putts from 70 feet, the second a miss from 5.', shots: [
+    { lie: 'tee', distance: 150, what: '7-iron', at: [26.18018, -81.69389], finish: 'on' },
+    ...putts(70, 5, 1)] },
+  { number: 8, par: 4, pin: [26.17581, -81.69334], note: 'Three shots from the sand to reach the green, then an 8-footer for bogey. The start of this hole is missing from the recap, so the sand shots are placed where the watch stopped.', shots: [
+    { lie: 'tee', distance: 279, what: 'Driver', at: [26.1781, -81.69362] },
+    { lie: 'sand', distance: 75, what: 'Bunker shot', at: [26.17633, -81.69296], guess: true, byWatch: true, finish: 'short', result: 'Into the next bunker' },
+    { lie: 'sand', distance: 28, what: 'Bunker shot', at: [26.17604, -81.69341], byWatch: true, finish: 'short', result: 'Still in the sand' },
+    { lie: 'sand', distance: 17, what: 'Bunker shot', at: [26.17593, -81.69342], byWatch: true, finish: 'on' },
+    ...putts(8)] },
+  { number: 9, par: 4, pin: [26.1762, -81.6895], note: 'Fairway, then a gap wedge from 108 yards to about 13 feet. The birdie putt missed on the left.', shots: [
+    { lie: 'tee', distance: 312, what: 'Driver', at: [26.17645, -81.69234] },
+    { lie: 'fairway', distance: 108, what: 'Gap wedge', at: [26.1763, -81.69048], finish: 'on' },
+    ...putts(13, 1)] },
+]
+
+// Hole 9 is left out: its green isn't mapped, so the watch has no middle to measure to
+const watch: Round['watch'] = [
+  { hole: 1, shot: '4-iron', watchYd: 194, playerYd: 194 },
+  { hole: 1, shot: 'Approach', watchYd: 101, playerYd: 100 },
+  { hole: 2, shot: 'Approach', watchYd: 127, playerYd: 133 },
+  { hole: 2, shot: 'Wedge', watchYd: 49, playerYd: 67 },
+  { hole: 3, shot: '3-wood', watchYd: 316, playerYd: 311 },
+  { hole: 3, shot: '7-iron', watchYd: 163, playerYd: 155 },
+  { hole: 3, shot: 'Pitch', watchYd: 32, playerYd: 30 },
+  { hole: 5, shot: '3-wood', watchYd: 208, playerYd: 230 },
+  { hole: 6, shot: '8-iron', watchYd: 174, playerYd: 162 },
+]
+
+const walk: Spot[][] = [
+  [[26.17508, -81.68982], [26.1751, -81.69011], [26.17526, -81.69047], [26.17536, -81.69134], [26.17543, -81.69146], [26.17543, -81.69143], [26.17538, -81.69153], [26.17537, -81.69167], [26.17544, -81.69231], [26.17544, -81.69228], [26.17537, -81.69265], [26.17533, -81.69266], [26.17539, -81.69291], [26.17526, -81.69302], [26.17534, -81.6931], [26.17533, -81.69326], [26.17523, -81.69307], [26.17528, -81.69311], [26.17536, -81.69308], [26.17547, -81.69327], [26.17536, -81.6935], [26.17547, -81.69371], [26.17523, -81.69376], [26.17542, -81.69386], [26.17562, -81.6939]],
+  [[26.17562, -81.6939], [26.17601, -81.69407], [26.17626, -81.69409], [26.1766, -81.69403], [26.17676, -81.69394], [26.17701, -81.69395], [26.17703, -81.69401], [26.17714, -81.69399], [26.17749, -81.69438], [26.17756, -81.69439], [26.17758, -81.69435], [26.1777, -81.69449], [26.1778, -81.69478], [26.1779, -81.69481], [26.1778, -81.69471], [26.17782, -81.69494], [26.17788, -81.69506], [26.17822, -81.69517], [26.17854, -81.69535], [26.1785, -81.69535], [26.17867, -81.69534]],
+  [[26.17867, -81.69534], [26.17883, -81.69537], [26.17905, -81.69531], [26.17947, -81.69529], [26.17994, -81.69508], [26.18021, -81.69485], [26.1803, -81.69486], [26.18029, -81.69483], [26.18027, -81.69486], [26.18026, -81.69479], [26.18026, -81.69492], [26.18035, -81.69509], [26.18034, -81.69523], [26.18047, -81.69523], [26.1807, -81.69538], [26.18086, -81.6954], [26.18121, -81.69532], [26.18202, -81.69543], [26.18215, -81.69553], [26.18204, -81.69537], [26.18211, -81.69547], [26.18254, -81.69558], [26.18281, -81.6954], [26.18281, -81.69535], [26.18304, -81.69525], [26.18319, -81.69523], [26.18321, -81.69513], [26.18342, -81.69504], [26.18347, -81.69506], [26.18344, -81.69517], [26.18347, -81.69517], [26.18335, -81.6952], [26.18337, -81.69502], [26.18357, -81.69509], [26.18396, -81.69494], [26.18407, -81.69483], [26.18409, -81.69466], [26.18393, -81.69455], [26.18389, -81.69451], [26.18392, -81.69447], [26.18378, -81.69449]],
+  [[26.18378, -81.69449], [26.18366, -81.69445], [26.18287, -81.6945], [26.1825, -81.69449], [26.18258, -81.69453], [26.18257, -81.69459], [26.18253, -81.69442], [26.18254, -81.69421], [26.18254, -81.69432], [26.18256, -81.69421], [26.18254, -81.69434], [26.18253, -81.6942], [26.18237, -81.69411], [26.18217, -81.69407], [26.18203, -81.69387], [26.18203, -81.69384], [26.18205, -81.6939], [26.18215, -81.69356]],
+  [[26.18215, -81.69356], [26.18211, -81.69351], [26.18211, -81.69311], [26.18189, -81.69294], [26.18187, -81.69299], [26.18211, -81.69277], [26.18213, -81.69264], [26.1821, -81.69248], [26.1818, -81.69204], [26.18175, -81.69188], [26.1817, -81.69185], [26.18169, -81.69189], [26.18162, -81.69174], [26.1816, -81.69165], [26.1818, -81.69149], [26.18176, -81.69125], [26.18173, -81.69111], [26.18147, -81.69077], [26.18136, -81.6904], [26.18134, -81.69011], [26.18138, -81.69008], [26.18134, -81.69009], [26.18133, -81.68993], [26.18134, -81.68989], [26.18136, -81.68997], [26.1814, -81.68994], [26.18143, -81.68999], [26.1814, -81.68996], [26.18148, -81.68992], [26.18126, -81.68991], [26.18106, -81.68977], [26.18086, -81.68981], [26.18078, -81.68995], [26.18074, -81.68992], [26.18079, -81.68993], [26.18079, -81.68989], [26.18079, -81.68995], [26.18082, -81.68992], [26.1808, -81.68993], [26.18091, -81.69019], [26.18096, -81.69024], [26.18078, -81.69026]],
+  [[26.18078, -81.69026], [26.18088, -81.69091], [26.18109, -81.69112], [26.18116, -81.69145], [26.18134, -81.6919], [26.18137, -81.69187], [26.18078, -81.69249], [26.18062, -81.69296], [26.1806, -81.69311], [26.18065, -81.69315], [26.18063, -81.69312], [26.18085, -81.69274], [26.18109, -81.69244], [26.18089, -81.69254], [26.18078, -81.69269], [26.18066, -81.69293], [26.18061, -81.6931], [26.18063, -81.69312], [26.1813, -81.69297], [26.18166, -81.69281], [26.18205, -81.69257], [26.18212, -81.69257], [26.18215, -81.69263], [26.18211, -81.69256], [26.18195, -81.6926], [26.18127, -81.69297], [26.18107, -81.69319], [26.18069, -81.69347], [26.18033, -81.69354], [26.18012, -81.69387], [26.18012, -81.69393], [26.18016, -81.69389], [26.18019, -81.69392]],
+  [[26.18019, -81.69392], [26.18016, -81.69386], [26.17995, -81.69386], [26.17994, -81.69392], [26.17978, -81.69388], [26.17939, -81.69409], [26.17899, -81.6946], [26.17884, -81.69449], [26.17884, -81.69468], [26.17891, -81.69442], [26.17903, -81.69441], [26.17878, -81.6942], [26.17844, -81.69417], [26.17833, -81.69395], [26.17821, -81.69389], [26.17821, -81.69395], [26.17819, -81.69394], [26.17822, -81.69389], [26.1781, -81.69363]],
+  [[26.1781, -81.69363], [26.17708, -81.69339], [26.17662, -81.69316], [26.1765, -81.69313], [26.17628, -81.69296], [26.17633, -81.69295], [26.17642, -81.69298], [26.17631, -81.69302], [26.17624, -81.69322], [26.17605, -81.69342], [26.17593, -81.69342], [26.17607, -81.69343], [26.17607, -81.69339], [26.176, -81.69334], [26.17589, -81.69342], [26.17571, -81.69343], [26.17572, -81.69338], [26.17576, -81.69339], [26.17577, -81.69346], [26.17577, -81.6933], [26.17607, -81.69282], [26.17605, -81.69257], [26.17602, -81.69261], [26.17599, -81.69252], [26.17614, -81.69257], [26.17645, -81.69236]],
+  [[26.17645, -81.69236], [26.17649, -81.69205], [26.17633, -81.69128], [26.17643, -81.69074], [26.17631, -81.69049], [26.1763, -81.69036], [26.17615, -81.69033], [26.17605, -81.69043], [26.17612, -81.69034], [26.17612, -81.69023], [26.17617, -81.6901], [26.17624, -81.68968], [26.17619, -81.68951], [26.17615, -81.68956]],
+]
+
+export const theGate2: Round = {
+  id: 'the-gate-2',
+  course: course.course as Course,
+  headline: 'Two bad drives. Two chunked irons.',
+  holes, watch, walk,
+  practice: [
+    { title: 'Get the driver in play.', text: 'The topped drive on 5 and the miss right on 3 cost about 2 strokes between them.' },
+    { title: 'Clean contact with the irons.', text: 'The chunks on 1 and 2 cost about 1.4 strokes. The 8-iron on 6, 162 yards to 12 feet, gained half a stroke.' },
+    { title: 'Get out of the sand in one.', text: 'Hole 8 took three bunker shots, which cost about 1.3 strokes.' },
+    { title: 'Putting held up.', text: 'It lost only 0.4, helped by the 20-footer on 2. The one three-putt started 70 feet away.' },
+  ],
+  notes: [
+    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed. On hole 1 the whole shot is a guess, and on hole 4 the first putt is set at 15 feet.',
+    'Where the recap had no yardage, the distance is from the watch and marked ~. Second putts nobody measured are set at 1 or 2 feet, which doesn’t change the putting total.',
+    'If hole 1 was really five shots, the score is 43 and the loss is one stroke smaller.',
+    'Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.',
+  ],
+}

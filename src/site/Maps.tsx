@@ -7,7 +7,7 @@ const ORDER: FeatureKind[] = ['fairway', 'water', 'tee', 'bunker', 'green']
 type Project = (p: LatLng) => XY
 const pts = (ring: LatLng[], to: Project) => ring.map((p) => { const { x, y } = to(p); return `${x.toFixed(1)},${y.toFixed(1)}` }).join(' ')
 /** Read from the watch, which was not always next to the ball */
-const about = (yd: number) => `~${Math.round(yd / 5) * 5}`
+export const about = (yd: number) => `~${Math.round(yd / 5) * 5}`
 const tone = (sg: number) => (sg > 0.05 ? 'up' : sg < -0.05 ? 'down' : 'even')
 const Ground = ({ r, to }: { r: Round; to: Project }) => <g>{ORDER.flatMap((k) => r.course.features.filter((f) => f.kind === k).map((f) => <polygon key={f.id} className={`g-${k}`} points={pts(f.ring, to)} />))}</g>
 
@@ -24,7 +24,7 @@ function legs(h: ScoredHole, to: Project) {
       const ft = h.shots.find((x) => x.lie === 'green')!.distance, d = Math.hypot(pin.x - a.x, pin.y - a.y) || 1, k = ((h.hole.past ? 1 : -1) * ft) / 3 / d
       b = { x: pin.x + (pin.x - a.x) * k, y: pin.y + (pin.y - a.y) * k }
     }
-    return { a, b, sg: s.sg, label: s.wentYd ?? (i > 0 && s.finish ? s.distance : null), placed: s.placed, yd: Math.hypot(b.x - a.x, b.y - a.y) }
+    return { a, b, sg: s.sg, label: s.wentYd ?? (i > 0 && s.finish && !s.byWatch ? s.distance : null), placed: s.placed, yd: Math.hypot(b.x - a.x, b.y - a.y) }
   })
 }
 
