@@ -3,18 +3,18 @@ import type { Course } from '../../domain/types'
 import { putts, type Hole, type Round, type Spot } from './types'
 
 // Positions come from a GPS watch track, everything else from the player's recap and scorecard. Where they
-// differ from the watch, they win and the ball or flag is moved to match. On hole 2 the recap said two putts, but the
-// scorecard (green missed left, one putt) and the watch (stopped off the green) agree, so those are used.
+// differ from the watch, they win and the ball or flag is moved to match. On hole 2 the
+// first of two putts was from the fringe, so it isn't counted as a putt, and the fringe is scored as fairway.
 const holes: Hole[] = [
   { number: 1, par: 4, pin: [26.17528, -81.69312], note: 'Fairway, then a 6-iron from 173 yards to just right of the flag. Holed the putt for birdie.', shots: [
     { lie: 'tee', distance: 459, what: 'Driver', at: [26.17527, -81.68891] },
     { lie: 'fairway', distance: 173, what: '6-iron', at: [26.1752, -81.69153], finish: 'on' },
     ...putts(22)] },
-  { number: 2, par: 4, pin: [26.17791, -81.69478], note: 'Another good drive, then a pitching wedge just past the flag and just off the green on the left. Up and down for par.', shots: [
+  { number: 2, par: 4, pin: [26.17791, -81.69478], note: 'Another good drive, then a pitching wedge just past the flag, on the fringe to the left. Putted from there to a foot and tapped in for par.', shots: [
     { lie: 'tee', distance: 365, what: 'Driver', at: [26.17506, -81.69381] },
-    { lie: 'fairway', distance: 133, what: 'Pitching wedge', at: [26.17705, -81.69406], finish: 'short', result: 'Just off, left' },
-    { lie: 'rough', distance: 13, what: 'From just off the green', at: [26.17787, -81.69489], guess: true, byWatch: true },
-    { ...putts(3)[0]!, guess: true }] },
+    { lie: 'fairway', distance: 133, what: 'Pitching wedge', at: [26.17705, -81.69406], finish: 'short', result: 'Fringe, left' },
+    { lie: 'fairway', distance: 9, what: 'Putt from the fringe', at: [26.17788, -81.69486], byWatch: true },
+    ...putts(1)] },
   { number: 3, par: 5, pin: [26.18335, -81.69523], note: 'Off the toe into the trees, and the punch out clipped another one. A 3-wood into the wind and a sand wedge to 15 feet. The par putt burned the edge.', shots: [
     { lie: 'tee', distance: 603, what: 'Driver, off the toe', mistake: 'drive', at: [26.17838, -81.69521], result: 'Left, into the trees' },
     { lie: 'recovery', distance: 420, what: '7-wood, punched out', at: [26.1799, -81.69561], byWatch: true, result: 'Clipped the trees' },
@@ -80,7 +80,7 @@ export const theGate3: Round = {
   headline: 'No chunks. Four drives off the toe.',
   holes, watch, walk,
   notes: [
-    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed. On hole 2 the putt is set at 3 feet.',
+    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed.',
     'Where the recap had no yardage, the distance is from the watch and marked ~. Second putts nobody measured are set at 1 or 2 feet, which doesn’t change the putting total.',
     'Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.',
   ],
