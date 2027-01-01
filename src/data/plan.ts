@@ -10,6 +10,9 @@ import type { Drill } from '../domain/session'
  * - 70% on the lead foot: https://www.performancegolf.com/blog/how-to-hit-your-golf-irons-pure-with-grant-horvat
  * - Mirror: https://eyelinegolf.com/pages/mirror-and-gate-drill
  * - Gate, about 5 inches ahead and just wider than the ball: https://golf.com/instruction/putting/four-tee-putting-drill-golf-video/
+ * - Driver, a tee inside the ball to miss: https://golftec.com/blog-posts/fix-my-fault-eliminate-toe-hits
+ * - Foot spray: https://golfmonthly.com/tips/how-to-hit-your-driver-out-the-middle-and-find-more-fairways
+ * - Ball toward the heel: https://golf.com/instruction/10-fixes-stop-hitting-toe-golf-club/
  */
 /** For a net: nothing here needs to see where the ball goes */
 const session: Drill[] = [
@@ -26,7 +29,17 @@ const session: Drill[] = [
     tip: 'Two fat in a row? Go back a step.', dropBack: true, up: 'Start at the full swings.',
   },
   {
-    id: 'pitch-contact', what: 'Pitches', minutes: 15, drill: '25 balls at three swing heights.', goal: '8 of the last 10 clean',
+    id: 'driver-strike', what: 'Driver', minutes: 15, drill: '20 balls. Find the middle of the face.', goal: '7 of the last 10 in the center',
+    setup: ['Spray the face with foot spray. Check the mark after every ball and wipe it off.', 'Put a tee just inside the ball, on your side. Hit the ball and miss the tee.'],
+    steps: [
+      { title: 'Easy swings, with the tee', how: '70% effort.', balls: 5, pass: 4, good: 'Center', bad: 'Toe or heel' },
+      { title: 'Normal swings, with the tee', how: '80% effort.', balls: 5, pass: 4, good: 'Center', bad: 'Toe or heel' },
+      { title: 'No tee', how: 'Step away and do your full routine every time.', balls: 10, goal: 7, good: 'Center', bad: 'Toe or heel' },
+    ],
+    tip: 'Still off the toe? Start with the ball a little toward the heel.', dropBack: true, up: 'Skip the easy swings.',
+  },
+  {
+    id: 'pitch-contact', what: 'Pitches', minutes: 10, drill: '25 balls at three swing heights.', goal: '8 of the last 10 clean',
     setup: ['Strike wedge 4 inches behind the ball for a gap or sand wedge. Same tempo every time, only the height changes.'],
     steps: [
       { title: 'Thigh high', how: 'Hands to your thigh, back and through.', balls: 5, pass: 4, good: 'Clean', bad: 'Fat' },
@@ -47,21 +60,11 @@ const session: Drill[] = [
     ],
     tip: 'Before you play: 5 putts from 30 feet on the course’s green. Stop each within 3 feet.', up: 'Move the 5-footers to 6 feet.',
   },
-  {
-    // 16 inches at 10 feet starts the ball inside a 30-yard fairway at 230 yards
-    id: 'net-driver', what: 'Driver', minutes: 10, drill: '3 easy, then 10 that count.', goal: '7 of 10 on target',
-    setup: ['Hang a target on the net, 16 inches wide. That’s about a fairway if the net is 10 feet away.'],
-    steps: [
-      { title: 'Easy swings', how: '70% effort.', balls: 3, good: 'On target', bad: 'Off or topped' },
-      { title: 'These count', how: 'Step away and do your full routine every time. 80% effort.', balls: 10, goal: 7, good: 'On target', bad: 'Off or topped' },
-    ],
-    tip: '', up: 'Make the target 12 inches wide.',
-  },
 ]
 export const plan = {
   cue: 'Brush the grass at the ball, not behind it.',
   session,
   course: ['Practice swing. Look where it brushes.', 'Behind the ball? Swing again.', 'Pick a blade of grass in front of the ball. Go.'],
   /** The most allowed next round */
-  targets: { drives: 1, chunks: 1, threePutts: 1 },
+  targets: { drives: 1, chunks: 0, threePutts: 0 },
 }

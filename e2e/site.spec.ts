@@ -67,21 +67,23 @@ test('keeps track of a practice drill, through a reload and offline', async ({ p
   await expect(page.getByText('0 of 4 done today')).toBeVisible()
   await page.getByRole('link', { name: 'Start Driver' }).click()
   const tapN = async (name: string, n: number) => { for (let i = 0; i < n; i++) await page.getByRole('button', { name, exact: true }).click() }
-  await tapN('On target', 3)
-  await page.getByRole('button', { name: 'Next step' }).click()
-  await tapN('On target', 5)
-  await tapN('Off or topped', 2)
+  for (const _ of [1, 2]) {
+    await tapN('Center', 5)
+    await page.getByRole('button', { name: 'Next step' }).click()
+  }
+  await tapN('Center', 5)
+  await tapN('Toe or heel', 2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-  await expect(page.getByRole('button', { name: 'On target', exact: true })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Center', exact: true })).toBeInViewport({ ratio: 1 })
 
   await page.reload()
   await expect(page.locator('.count')).toContainText('5')
   await expect(page.locator('.count')).toContainText('3 to go')
   // The dots are drawn side by side, not stacked
   expect(new Set(await page.locator('.dots i').evaluateAll((e) => e.map((x) => `${x.getBoundingClientRect().x},${x.getBoundingClientRect().y}`))).size).toBe(10)
-  await tapN('Off or topped', 1)
+  await tapN('Toe or heel', 1)
   await page.getByRole('button', { name: 'Undo' }).click()
-  await tapN('On target', 3)
+  await tapN('Center', 3)
   await page.getByRole('button', { name: 'Finish' }).click()
   await expect(page.getByRole('heading', { name: 'Goal hit.' })).toBeVisible()
   await page.getByRole('button', { name: 'Done' }).click()
