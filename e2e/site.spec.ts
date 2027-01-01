@@ -65,7 +65,7 @@ test('keeps track of a practice drill, through a reload and offline', async ({ p
   await page.reload()
   await context.setOffline(true)
   await expect(page.getByText('0 of 4 done today')).toBeVisible()
-  await page.getByRole('link', { name: 'Start Driver' }).click()
+  await page.getByRole('link', { name: 'Start Driver', exact: true }).click()
   const tapN = async (name: string, n: number) => { for (let i = 0; i < n; i++) await page.getByRole('button', { name, exact: true }).click() }
   for (const _ of [1, 2]) {
     await tapN('Center', 5)
@@ -91,4 +91,20 @@ test('keeps track of a practice drill, through a reload and offline', async ({ p
   await expect(page.getByText('Scores: 8 of 10')).toBeVisible()
   await page.reload()
   await expect(page.getByText('1 of 4 done today')).toBeVisible()
+})
+
+test('the driver test compares two setups', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./practice/')
+  await page.getByRole('link', { name: 'Start Driver test' }).click()
+  for (const [i, n] of [1, 5, 2, 4].entries()) {
+    for (let b = 0; b < 5; b++) await page.getByRole('button', { name: b < n ? 'Center' : 'Toe or clip', exact: true }).click()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    await page.getByRole('button', { name: i < 3 ? 'Next step' : 'Finish' }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'It’s your setup' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByText('Weight forward 3, driver setup 9, of 10.')).toBeVisible()
+  await expect(page.getByText('0 of 4 done today')).toBeVisible()
 })

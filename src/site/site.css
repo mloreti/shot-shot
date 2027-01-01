@@ -71,9 +71,9 @@ figure{margin-top:26px}figcaption{font-size:14px;color:var(--pale);margin-top:8p
 .practice .rule { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.32; font-weight: 650; max-width: 28em; text-wrap: pretty; }
 .practice .rule { margin-top: 16px; }
 .session, .steps { list-style: none; margin: 0; padding: 0; }
-.session li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.session li > b { font-size: 19px; }
-.session li > span, .session li > small { grid-column: 1 / -1; }
+.session li, .test > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.session li > b, .test b { font-size: 19px; }
+.session li > span, .session li > small, .test > div > span, .test > div > small { grid-column: 1 / -1; }
 .session small { font-size: 15px; font-weight: 650; }
 .steps { counter-reset: n; }
 .steps li { counter-increment: n; display: flex; gap: 14px; padding: 9px 0; font-size: 18px; }
@@ -118,4 +118,8 @@ button.plain { min-height: 44px; padding: 0; border: 0; background: none; color:
 .tracker details { padding-top: 8px; }
 .end { margin-top: 28px; }
 .tracker .where { color: var(--soft); font-weight: 600; }
+.test { margin-top: 26px; }
+.test .steps b { font-size: inherit; }
+.pair { margin-bottom: 22px; }
+.pair .count { font-size: 68px; }
 .session + button.plain { margin-top: 14px; }

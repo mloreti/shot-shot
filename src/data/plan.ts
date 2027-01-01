@@ -10,7 +10,10 @@ import type { Drill } from '../domain/session'
  * - 70% on the lead foot: https://www.performancegolf.com/blog/how-to-hit-your-golf-irons-pure-with-grant-horvat
  * - Mirror: https://eyelinegolf.com/pages/mirror-and-gate-drill
  * - Gate, about 5 inches ahead and just wider than the ball: https://golf.com/instruction/putting/four-tee-putting-drill-golf-video/
- * - Driver, a tee inside the ball to miss: https://golftec.com/blog-posts/fix-my-fault-eliminate-toe-hits
+ * - Driver, something inside the ball to miss: https://golftec.com/blog-posts/fix-my-fault-eliminate-toe-hits
+ * - Strike wedge beside the ball for the toe, in front of it for the driver: the maker's pictures, https://strikewedge.com/pages/owners
+ * - In front, about a foot: https://golf.com/instruction/driving/how-use-headcover-hit-longer-higher-drives/ (18 inches) and others
+ * - Driver setup: https://golfmonthly.com/videos/golf-swing-tips/weight-distribution-in-the-golf-swing
  * - Foot spray: https://golfmonthly.com/tips/how-to-hit-your-driver-out-the-middle-and-find-more-fairways
  * - Ball toward the heel: https://golf.com/instruction/10-fixes-stop-hitting-toe-golf-club/
  */
@@ -30,13 +33,13 @@ const session: Drill[] = [
   },
   {
     id: 'driver-strike', what: 'Driver', minutes: 15, drill: '20 balls. Find the middle of the face.', goal: '7 of the last 10 in the center',
-    setup: ['Spray the face with foot spray. Check the mark after every ball and wipe it off.', 'Put a tee just inside the ball, on your side. Hit the ball and miss the tee.'],
+    setup: ['Ball inside your left heel, weight even, upper body tilted slightly back.', 'Spray the face with foot spray. Check the mark after every ball and wipe it off.', 'No strike wedge? Use a headcover in the same spots.'],
     steps: [
-      { title: 'Easy swings, with the tee', how: '70% effort.', balls: 5, pass: 4, good: 'Center', bad: 'Toe or heel' },
-      { title: 'Normal swings, with the tee', how: '80% effort.', balls: 5, pass: 4, good: 'Center', bad: 'Toe or heel' },
-      { title: 'No tee', how: 'Step away and do your full routine every time.', balls: 10, goal: 7, good: 'Center', bad: 'Toe or heel' },
+      { title: 'Strike wedge beside the ball', how: 'On your side, wall piece on, so your driver just clears it. Clip it and you pulled in. 70% effort.', balls: 5, pass: 4, good: 'Center', bad: 'Toe or clip' },
+      { title: 'Strike wedge in front', how: 'Flat, a foot past the ball, thin end toward you. Swing up over it. 80% effort.', balls: 5, pass: 4, good: 'Center', bad: 'Toe or clip' },
+      { title: 'No strike wedge', how: 'Step away and do your full routine every time.', balls: 10, goal: 7, good: 'Center', bad: 'Toe or heel' },
     ],
-    tip: 'Still off the toe? Start with the ball a little toward the heel.', dropBack: true, up: 'Skip the easy swings.',
+    tip: 'Still off the toe? Start with the ball a little toward the heel.', dropBack: true, up: 'Skip the first step.',
   },
   {
     id: 'pitch-contact', what: 'Pitches', minutes: 10, drill: '25 balls at three swing heights.', goal: '8 of the last 10 clean',
@@ -61,9 +64,19 @@ const session: Drill[] = [
     tip: 'Before you play: 5 putts from 30 feet on the course’s green. Stop each within 3 feet.', up: 'Move the 5-footers to 6 feet.',
   },
 ]
+const forward = { title: 'Weight forward', how: 'Like your irons: weight on your left foot.', balls: 5, good: 'Center', bad: 'Toe or clip' }
+const driver = { title: 'Driver setup', how: 'Ball inside your left heel, weight even, upper body tilted slightly back.', balls: 5, good: 'Center', bad: 'Toe or clip' }
+/** Done once, outside the hour: does keeping the weight forward cause the toe strikes? */
+const test: Drill = {
+  id: 'driver-test', what: 'Driver test', minutes: 15, drill: 'Is weight forward causing the toe strikes? 20 balls, once.', goal: 'Find out which setup hits the center more',
+  setup: ['Strike wedge beside the ball, on your side, wall piece on, so your driver just clears it. Don’t move it during the test.', 'Spray the face with foot spray. Check the mark after every ball and wipe it off.'],
+  steps: [forward, driver, forward, driver], versus: ['Weight forward', 'Driver setup'],
+  tip: '', up: '',
+}
 export const plan = {
   cue: 'Brush the grass at the ball, not behind it.',
   session,
+  test,
   course: ['Practice swing. Look where it brushes.', 'Behind the ball? Swing again.', 'Pick a blade of grass in front of the ball. Go.'],
   /** The most allowed next round */
   targets: { drives: 1, chunks: 0, threePutts: 0 },

@@ -13,9 +13,9 @@ export interface Step {
   /** Called out one at a time, never the same twice in a row */
   calls?: string[]
 }
-export interface Drill { id: string; what: string; minutes: number; drill: string; goal: string; setup: string[]; table?: string[][]; steps: Step[]; tip: string; /** Two bad in a row means go back a step */ dropBack?: boolean; up: string }
+export interface Drill { id: string; what: string; minutes: number; drill: string; goal: string; setup: string[]; table?: string[][]; steps: Step[]; tip: string; /** Two bad in a row means go back a step */ dropBack?: boolean; up: string; /** A test, not a drill: the steps take turns between these two */ versus?: [string, string] }
 export interface Progress { step: number; shots: boolean[]; results: number[]; seed: number }
-export interface Entry { drill: string; day: string; score: number; of: number; hit: boolean }
+export interface Entry { drill: string; day: string; score: number; of: number; hit: boolean; /** Good ones for each side of a test */ versus?: [number, number] }
 export interface Saved { now: Record<string, Progress>; log: Entry[] }
 
 export const start = (seed: number): Progress => ({ step: 0, shots: [], results: [], seed })
@@ -38,9 +38,16 @@ export function call(calls: string[], seed: number, ball: number): string {
   return calls[at]!
 }
 export function finish(p: Progress, d: Drill, day: string): Entry {
+  if (d.versus) {
+    const side = (k: number) => p.results.filter((_, i) => i % 2 === k).reduce((a, x) => a + x, 0), versus: [number, number] = [side(0), side(1)]
+    return { drill: d.id, day, score: versus[1], of: d.steps.reduce((a, s, i) => a + (i % 2 ? s.balls : 0), 0), hit: versus[1] - versus[0] >= CLEAR, versus }
+  }
   const scored = d.steps.flatMap((s, i) => (s.goal ? [{ got: p.results[i] ?? 0, s }] : []))
   return { drill: d.id, day, score: scored.reduce((a, x) => a + x.got, 0), of: scored.reduce((a, x) => a + x.s.balls, 0), hit: scored.every((x) => x.got >= x.s.goal!) }
 }
+/** A smaller gap than this, out of 10, could easily be luck. A judgment, not a statistic. */
+export const CLEAR = 3
+export const verdict = ([a, b]: [number, number]): 'first' | 'second' | 'close' => (b - a >= CLEAR ? 'second' : a - b >= CLEAR ? 'first' : 'close')
 export const history = (log: Entry[], drill: string) => log.filter((e) => e.drill === drill)
 /** Goals hit in a row, counting back from the latest */
 export const streak = (log: Entry[], drill: string) => { const h = history(log, drill).reverse(), miss = h.findIndex((e) => !e.hit); return miss < 0 ? h.length : miss }

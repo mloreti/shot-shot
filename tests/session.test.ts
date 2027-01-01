@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { plan } from '../src/data/plan'
-import { back, call, finish, good, next, restore, shouldDrop, start, streak, tap, undo, type Entry, type Progress } from '../src/domain/session'
+import { back, call, finish, good, next, restore, shouldDrop, start, streak, tap, undo, verdict, type Entry, type Progress } from '../src/domain/session'
 
 const irons = plan.session[0]!
 const hit = (p: Progress, shots: boolean[]) => shots.reduce((x, ok) => tap(x, irons.steps[x.step]!, ok), p)
@@ -47,4 +47,10 @@ test('damaged or outdated saves are dropped, not crashed on', () => {
   for (const t of [null, '', '{', '[]', '{"now":{}}']) expect(restore(t, plan.session)).toEqual({ now: {}, log: [] })
   const now = { irons: { step: 9, shots: [], results: [], seed: 1 }, gone: start(1), putts: start(3) }
   expect(restore(JSON.stringify({ now, log: [] }), plan.session).now).toEqual({ putts: start(3) })
+})
+test('the driver test adds up each setup and only calls a clear gap', () => {
+  const e = finish({ ...start(1), step: 4, results: [1, 4, 2, 5] }, plan.test, 'x')
+  expect(e).toEqual({ drill: 'driver-test', day: 'x', score: 9, of: 10, hit: true, versus: [3, 9] })
+  expect([[3, 9], [5, 7], [7, 5], [8, 5]].map((v) => verdict(v as [number, number]))).toEqual(['second', 'close', 'close', 'first'])
+  expect(restore(JSON.stringify({ now: {}, log: [e] }), plan.session).log).toEqual([e])
 })
