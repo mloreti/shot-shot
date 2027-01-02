@@ -91,7 +91,7 @@ export function RoundPage({ r }: { r: Round }) {
   return (
     <main>
       <div className="hero"><div className="wrap">
-        <nav className="all"><a href="../">All rounds</a><a href="../practice/">Practice</a><a href="../dispersion/">Dispersion</a></nav>
+        <nav className="all"><a href="../rounds/">All rounds</a><a href="../practice/">Practice</a><a href="../dispersion/">Dispersion</a></nav>
         <div className="lead">
           <p className="where">{r.course.name}, {NAMES[r.holes.length] ?? r.holes.length} holes, {r.tees.toLowerCase()} tees</p>
           <p className="big">{t.score}<small>{versusPar(t.toPar)}</small></p>

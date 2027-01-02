@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { existsSync, readdirSync } from 'node:fs'
 
 // One folder per round
-const ROUNDS = readdirSync('.').filter((d) => !['dist', 'node_modules', 'public', 'practice', 'dispersion'].includes(d) && existsSync(`${d}/index.html`))
+const ROUNDS = readdirSync('.').filter((d) => !['dist', 'node_modules', 'public', 'practice', 'dispersion', 'rounds'].includes(d) && existsSync(`${d}/index.html`))
 
 test('lists every round and opens one, on a small phone and offline', async ({ page, context }) => {
   const errors: string[] = []
@@ -13,6 +13,8 @@ test('lists every round and opens one, on a small phone and offline', async ({ p
   await context.setOffline(true)
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await page.getByRole('link', { name: 'Rounds' }).click()
   await expect(page.locator('.card')).toHaveCount(ROUNDS.length)
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth)
   expect(await fits()).toBe(320)
@@ -26,9 +28,20 @@ test('lists every round and opens one, on a small phone and offline', async ({ p
   expect(errors).toEqual([])
 })
 
+test('home is just links to rounds, dispersion and practice', async ({ page }) => {
+  for (const name of ['Rounds', 'Dispersion', 'Practice']) {
+    await page.goto('./')
+    await expect(page.getByRole('link')).toHaveCount(3)
+    await page.getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+    await page.getByRole('link', { name: 'Home' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Shot Shot' })).toBeVisible()
+  }
+})
+
 test('The Gate tells the story of the round', async ({ page }) => {
-  await page.goto('./')
-  const card = page.locator('.card[href="./the-gate/"]')
+  await page.goto('./rounds/')
+  const card = page.locator('.card[href="../the-gate/"]')
   await expect(card).toContainText('39')
   await card.click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('The driver held up')

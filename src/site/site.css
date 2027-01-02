@@ -64,8 +64,7 @@ figure{margin-top:26px}figcaption{font-size:14px;color:var(--pale);margin-top:8p
 
 
 .all { gap: 24px; }
-.all a, .to-plan { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
-.list .to-plan { margin: -14px 0 14px; font-weight: 620; }
+.all a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
 .hero .one { display: block; }
 .practice .hero h1 { margin: 6px 0 8px; font-size: clamp(52px, 15vw, 84px); line-height: .95; font-weight: 800; font-stretch: 125%; letter-spacing: -.045em; }
 .practice .rule { font-size: clamp(20px, 5.4vw, 26px); line-height: 1.32; font-weight: 650; max-width: 28em; text-wrap: pretty; }
@@ -141,5 +140,11 @@ button.plain { min-height: 44px; padding: 0; border: 0; background: none; color:
 .shots { list-style: none; margin: 8px 0 0; padding: 0; }
 .shots li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
 .shots span { grid-column: 1 / -1; }
-.list .to { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .practice.spreads .hero h1 { font-size: clamp(40px, 12.4vw, 84px); }
+.list .all { color: inherit; }
+.home nav { display: grid; gap: 14px; }
+.home nav a { display: flex; flex-direction: column; gap: 4px; padding: 24px 22px; border-radius: 18px; background: var(--deep); color: #fff; text-decoration: none; }
+.home nav b { font-size: 30px; line-height: 1.1; font-weight: 760; font-stretch: 112%; letter-spacing: -.02em; }
+.home nav span { color: var(--pale); }
+@media (min-width: 860px) { .home nav { grid-template-columns: repeat(3, 1fr); } .home nav a { min-height: 190px; justify-content: flex-end; } }
+@media (hover: hover) { .home nav a:hover b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; } }

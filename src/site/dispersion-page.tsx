@@ -87,7 +87,7 @@ const missed = D.filter((m) => !m.good), lefts = missed.filter((m) => m.right < 
 createRoot(document.getElementById('root')!).render(<StrictMode>
   <main className="practice spreads">
     <div className="hero"><div className="wrap one">
-      <nav className="all"><a href="../">All rounds</a><a href="../practice/">Practice</a></nav>
+      <nav className="all"><a href="../">Home</a><a href="../practice/">Practice</a></nav>
       <h1>Dispersion</h1>
       <p className="rule">{lefts * 2 > missed.length ? `${cap(NAMES[lefts] ?? `${lefts}`)} of ${NAMES[missed.length] ?? missed.length} missed fairways went left.` : 'Where shots finish.'}</p>
     </div></div>

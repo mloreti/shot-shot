@@ -23,7 +23,7 @@ function Practice() {
   return (
     <main className="practice">
       <div className="hero"><div className="wrap one">
-        <nav className="all"><a href="../">All rounds</a><a href="../dispersion/">Dispersion</a></nav>
+        <nav className="all"><a href="../">Home</a><a href="../dispersion/">Dispersion</a></nav>
         <h1>Practice</h1>
         <p className="rule">{plan.cue}</p>
       </div></div>

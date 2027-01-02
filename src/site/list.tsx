@@ -15,7 +15,7 @@ function Card({ r }: { r: Round }) {
   // Rounds at the same course are numbered, oldest first, because dates stay off the site
   const same = ROUNDS.filter((x) => x.course.name === r.course.name)
   return (
-    <li><a className="card" href={`./${r.id}/`}>
+    <li><a className="card" href={`../${r.id}/`}>
       <CourseMap r={r} round={round} plain />
       <div>
         <h2>{r.course.name}<small>{same.length > 1 && `Round ${same.length - same.indexOf(r)}, `}{r.holes.length} holes, {r.tees.toLowerCase()} tees</small></h2>
@@ -27,5 +27,5 @@ function Card({ r }: { r: Round }) {
   )
 }
 createRoot(document.getElementById('root')!).render(<StrictMode>
-  <main className="wrap list"><header><p>Shot Shot</p><h1>Rounds</h1><nav className="to"><a className="to-plan" href="./practice/">Practice plan</a><a className="to-plan" href="./dispersion/">Shot dispersion</a></nav></header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
+  <main className="wrap list"><header><nav className="all"><a href="../">Home</a></nav><h1>Rounds</h1></header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
 </StrictMode>)

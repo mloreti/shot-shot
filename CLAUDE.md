@@ -1,6 +1,6 @@
 # Shot Shot
 
-A public site that turns a Garmin walk plus the player's recap into strokes gained. The index lists
+A public site that turns a Garmin walk plus the player's recap into strokes gained. The rounds page lists
 translated rounds and each round has a page. `SPEC.md` is the source of truth.
 To add a round, follow `docs/translate-a-round.md`.
 

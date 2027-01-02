@@ -2,7 +2,8 @@
 
 A public site that turns a golf round walked with a Garmin watch into strokes gained.
 
-- **Index:** a list of the rounds translated so far, newest first.
+- **Home:** links to the rounds, dispersion and practice, and nothing else.
+- **Rounds (`rounds/`):** a list of the rounds translated so far, newest first.
 - **Round page:** the story of one round. Score, course map with every shot and the walked path, where
   strokes went, every shot at a green, a card per hole, and how it was worked out.
 - **Practice page:** one short plan for all rounds, like a coach would hand over: a cue, a one-hour
