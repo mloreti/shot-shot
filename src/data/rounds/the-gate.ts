@@ -78,7 +78,7 @@ export const theGate: Round = {
   headline: 'The driver held up. The wedges flew long.',
   holes, watch, walk,
   notes: [
-    '* The lie or chip length wasn’t recorded. Lies were read from the map or assumed, and chips were set at 15 yards. The total barely depends on this, but the split between approach and short game could move by about 0.8.',
+    '* The player didn’t record the lie, so it was read from the map or assumed. Chips are the player’s estimate of about 15 yards. The total barely depends on this, but the split between approach and short game could move by about 0.8.',
     'On hole 3 the flag was at the very back, so it is drawn there. The map makes that approach about 202 yards. The player had 218, which is used here.',
     'Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.',
   ],

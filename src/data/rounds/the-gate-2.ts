@@ -26,7 +26,7 @@ const holes: Hole[] = [
   { number: 4, par: 3, pin: [26.18248, -81.69436], note: 'A 7-iron over the bunker, into the rough. Chip and two putts.', shots: [
     { lie: 'tee', distance: 174, what: '7-iron', at: [26.1839, -81.69449], finish: 'short', result: 'Missed right' },
     { lie: 'rough', distance: 23, what: 'Chip', at: [26.18257, -81.69454], byWatch: true },
-    { ...putts(15)[0]!, guess: true }, ...putts(2)] },
+    ...putts(15, 2)] },
   { number: 5, par: 4, pin: [26.18139, -81.68986], note: 'A topped driver, the costliest swing of the round. A 7-iron back to the fairway and a 3-wood from 230 got it close to the green.', shots: [
     { lie: 'tee', distance: 445, what: 'Driver, topped', mistake: 'drive', at: [26.18205, -81.69387] },
     { lie: 'rough', distance: 345, what: '7-iron', at: [26.18189, -81.69297], byWatch: true },
@@ -40,9 +40,9 @@ const holes: Hole[] = [
   { number: 7, par: 3, pin: [26.17905, -81.69445], past: true, note: 'The laser said 167 but it played 150, so the 7-iron ran to the far end. Three putts from 70 feet, the second a miss from 5.', shots: [
     { lie: 'tee', distance: 150, what: '7-iron', at: [26.18018, -81.69389], finish: 'on', side: 'long' },
     ...putts(70, 5, 1)] },
-  { number: 8, par: 4, pin: [26.17581, -81.69334], note: 'Three shots from the sand to reach the green, then an 8-footer for bogey. The start of this hole is missing from the recap, so the sand shots are placed where the watch stopped.', shots: [
+  { number: 8, par: 4, pin: [26.17581, -81.69334], note: 'The drive just caught the front edge of a bunker. From 88 yards into the next one, then two more to get out, and an 8-footer saved bogey.', shots: [
     { lie: 'tee', distance: 298, what: 'Driver', at: [26.17821, -81.69391] },
-    { lie: 'sand', distance: 75, what: 'Bunker shot', at: [26.17633, -81.69296], guess: true, byWatch: true, finish: 'short', result: 'Into the next bunker' },
+    { lie: 'sand', distance: 88, what: 'Bunker shot', at: [26.17642, -81.69294], finish: 'short', result: 'Into the next bunker' },
     { lie: 'sand', distance: 28, what: 'Bunker shot', at: [26.17604, -81.69341], byWatch: true, finish: 'short', result: 'Still in the sand' },
     { lie: 'sand', distance: 17, what: 'Bunker shot', at: [26.17593, -81.69342], byWatch: true, finish: 'on' },
     ...putts(8)] },
@@ -84,7 +84,7 @@ export const theGate2: Round = {
   headline: 'Two bad drives. Two chunked irons.',
   holes, watch, walk,
   notes: [
-    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed. On hole 4 the first putt is set at 15 feet.',
+    '* The player didn’t say, so this is a guess. Lies were read from the map or assumed.',
     'Where the recap had no yardage, the distance is from the watch and marked ~. Second putts nobody measured are set at 1 to 4 feet, which doesn’t change the putting total.',
     'Hole shapes were traced from the Collier County Property Appraiser’s 2026 aerial photo, taken before the course was finished. They are not a survey.',
   ],
