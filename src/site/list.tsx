@@ -27,5 +27,5 @@ function Card({ r }: { r: Round }) {
   )
 }
 createRoot(document.getElementById('root')!).render(<StrictMode>
-  <main className="wrap list"><header><p>Shot Shot</p><h1>Rounds</h1><a className="to-plan" href="./practice/">What to practice, from every round</a></header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
+  <main className="wrap list"><header><p>Shot Shot</p><h1>Rounds</h1><nav className="to"><a className="to-plan" href="./practice/">Practice plan</a><a className="to-plan" href="./dispersion/">Shot dispersion</a></nav></header><ul>{ROUNDS.map((r) => <Card key={r.id} r={r} />)}</ul></main>
 </StrictMode>)

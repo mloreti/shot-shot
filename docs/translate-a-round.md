@@ -12,7 +12,8 @@ Output: one data file and one small page.
 3. **Ask for the recap:** tees, clubs, yards in, where each approach finished, chips, first putts, score,
    penalties, and fairway or rough after each drive. Check that the shots add up to the score.
 4. **The recap wins.** Move the ball or flag so the map matches the yards the player had. Mark every lie
-   or distance nobody stated with `guess`.
+   or distance nobody stated with `guess`. For shots on the green, set `side` if the player said which side of
+   the flag.
 5. **Write the round.** Copy `src/data/rounds/the-gate.ts`, add it to `ROUNDS` in
    `src/data/rounds/index.ts` (newest first), and copy `the-gate/index.html` into a folder named after
    its id. For the walked path, run step 1 again with the stop number of each tee and then the last

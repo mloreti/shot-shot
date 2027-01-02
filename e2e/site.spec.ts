@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { existsSync, readdirSync } from 'node:fs'
 
 // One folder per round
-const ROUNDS = readdirSync('.').filter((d) => !['dist', 'node_modules', 'public', 'practice'].includes(d) && existsSync(`${d}/index.html`))
+const ROUNDS = readdirSync('.').filter((d) => !['dist', 'node_modules', 'public', 'practice', 'dispersion'].includes(d) && existsSync(`${d}/index.html`))
 
 test('lists every round and opens one, on a small phone and offline', async ({ page, context }) => {
   const errors: string[] = []
@@ -107,4 +107,28 @@ test('the driver test compares two setups', async ({ page }) => {
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page.getByText('Weight forward 3, driver setup 9, of 10.')).toBeVisible()
   await expect(page.getByText('0 of 4 done today')).toBeVisible()
+})
+
+test('shows where drives and approaches finish', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const from of ['./practice/', ...ROUNDS.map((id) => `./${id}/`), './']) {
+    await page.goto(from)
+    await page.getByRole('link', { name: /dispersion/i }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Dispersion' }), from).toBeInViewport()
+  }
+  const [drives, approaches] = [page.locator('.plot').nth(0), page.locator('.plot').nth(1)]
+  await expect(drives.locator('.hit-it, .missed')).toHaveCount(7 * ROUNDS.length)
+  await page.getByRole('button', { name: 'Round 3' }).click()
+  await expect(drives.locator('.missed')).toHaveCount(3)
+  await drives.locator('.missed').first().click()
+  await expect(drives.locator('.picked')).toContainText('off the toe')
+  await page.getByRole('button', { name: '200', exact: true }).click()
+  await expect(approaches.locator('.missed')).toHaveCount(3)
+  for (const d of await page.locator('summary').all()) await d.click()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  // Taps land on the right shot on a wide screen too
+  await page.setViewportSize({ width: 1200, height: 900 })
+  await page.getByRole('button', { name: 'Round 2' }).click()
+  await drives.locator('.missed').nth(1).click()
+  await expect(drives.locator('.picked')).toContainText('round 2, hole 3')
 })

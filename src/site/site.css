@@ -123,3 +123,23 @@ button.plain { min-height: 44px; padding: 0; border: 0; background: none; color:
 .pair { margin-bottom: 22px; }
 .pair .count { font-size: 68px; }
 .session + button.plain { margin-top: 14px; }
+.seg.many { display: flex; max-width: none; align-self: stretch; }
+.seg.many button { flex: 1; padding: 6px 2px; font-size: 14.5px; }
+.plot svg { display: block; width: 100%; max-width: 440px; height: auto; border-radius: 18px; background: var(--deep); cursor: pointer; }
+.plot text { fill: var(--pale); font-weight: 560; }
+.plot .grid { stroke: #fff; stroke-opacity: .13; stroke-width: .35; }
+.plot .cup { stroke: #fff; stroke-width: .9; stroke-linecap: round; }
+.plot .hit-it { fill: #fff; stroke: var(--deep); }
+.plot .missed { fill: var(--deep); stroke: #fff; }
+.plot .unknown { fill: none; stroke: #fff; opacity: .75; }
+.plot .unknown.on { opacity: 1; stroke-dasharray: none; }
+.picked { min-height: 52px; margin-top: 10px; font-size: 15.5px; line-height: 1.4; }
+.picked b { display: block; }
+.practice section .facts { margin: 0; }
+.practice section .facts dt { color: var(--soft); }
+.spread th:first-child { width: 20%; }
+.shots { list-style: none; margin: 8px 0 0; padding: 0; }
+.shots li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+.shots span { grid-column: 1 / -1; }
+.list .to { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.practice.spreads .hero h1 { font-size: clamp(40px, 12.4vw, 84px); }

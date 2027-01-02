@@ -16,3 +16,10 @@ Out of scope: entering rounds on the site, accounts, a backend, reading Garmin f
 
 The earlier app (round entry, course editor, trends) was removed in December 2026. It is in git history
 up to commit `c17313e`.
+
+## Dispersion page
+
+- Where drives and approach shots finish, from every round. Drives are measured from the middle of the fairway,
+  approaches from the flag, grouped near 100, 125, 150, 175 and 200 yards.
+- A shot on the green with no known side of the flag is drawn as a ring at its distance, never given a side.
+- Filled means fairway or green, hollow means missed. Green and orange stay for strokes gained.

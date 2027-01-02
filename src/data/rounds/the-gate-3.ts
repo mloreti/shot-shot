@@ -5,10 +5,11 @@ import { putts, type Hole, type Round, type Spot } from './types'
 // Positions come from a GPS watch track, everything else from the player's recap and scorecard. Where they
 // differ from the watch, they win and the ball or flag is moved to match. On hole 2 the
 // first of two putts was from the fringe, so it isn't counted as a putt, and the fringe is scored as fairway.
+// On hole 8 the watch, not the player, shows the approach finished short of the flag.
 const holes: Hole[] = [
   { number: 1, par: 4, pin: [26.17528, -81.69312], note: 'Fairway, then a 6-iron from 173 yards to just right of the flag. Holed the putt for birdie.', shots: [
     { lie: 'tee', distance: 459, what: 'Driver', at: [26.17527, -81.68891] },
-    { lie: 'fairway', distance: 173, what: '6-iron', at: [26.1752, -81.69153], finish: 'on' },
+    { lie: 'fairway', distance: 173, what: '6-iron', at: [26.1752, -81.69153], finish: 'on', side: 'right' },
     ...putts(22)] },
   { number: 2, par: 4, pin: [26.17791, -81.69478], note: 'Another good drive, then a pitching wedge just past the flag, on the fringe to the left. Putted from there to a foot and tapped in for par.', shots: [
     { lie: 'tee', distance: 365, what: 'Driver', at: [26.17506, -81.69381] },
@@ -32,14 +33,14 @@ const holes: Hole[] = [
     ...putts(10, 1)] },
   { number: 6, par: 4, pin: [26.18066, -81.69318], past: true, note: 'A good drive, then one more club for the upslope: a 9-iron to 18 feet. The birdie putt came up short.', shots: [
     { lie: 'tee', distance: 402, what: 'Driver', at: [26.181, -81.68961] },
-    { lie: 'fairway', distance: 140, what: '9-iron', at: [26.18113, -81.69201], finish: 'on' },
+    { lie: 'fairway', distance: 140, what: '9-iron', at: [26.18113, -81.69201], finish: 'on', side: 'long' },
     ...putts(18, 1)] },
   { number: 7, par: 3, pin: [26.17901, -81.69445], past: true, note: 'A 7-iron downwind to 20 feet past the hole. The putt back down the slope just missed.', shots: [
-    { lie: 'tee', distance: 169, what: '7-iron, downwind', at: [26.18028, -81.69384], finish: 'on' },
+    { lie: 'tee', distance: 169, what: '7-iron, downwind', at: [26.18028, -81.69384], finish: 'on', side: 'long' },
     ...putts(20, 1)] },
   { number: 8, par: 4, pin: [26.17572, -81.69339], note: 'Hooked off the toe, next to the cart path. An 8-iron from an awkward stance found the green, 50 feet away. The first putt ran 12 feet past, and that made three.', shots: [
     { lie: 'tee', distance: 341, what: 'Driver, off the toe', at: [26.1784, -81.69435] },
-    { lie: 'rough', distance: 155, what: '8-iron', at: [26.17693, -81.69294], guess: true, finish: 'on' },
+    { lie: 'rough', distance: 155, what: '8-iron', at: [26.17693, -81.69294], guess: true, finish: 'on', side: 'short' },
     ...putts(50, 12, 1)] },
   { number: 9, par: 4, pin: [26.17611, -81.68944], note: 'Off the toe and behind a tree. A punched 4-iron, drawn through the trees, was struck perfectly and ran just long. Chip and two putts.', shots: [
     { lie: 'tee', distance: 363, what: 'Driver, off the toe', mistake: 'drive', at: [26.176, -81.69277], result: 'Left, behind a tree' },

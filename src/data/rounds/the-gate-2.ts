@@ -38,7 +38,7 @@ const holes: Hole[] = [
     { lie: 'rough', distance: 162, what: '8-iron', at: [26.18135, -81.6919], finish: 'on' },
     ...putts(12, 1)] },
   { number: 7, par: 3, pin: [26.17905, -81.69445], past: true, note: 'The laser said 167 but it played 150, so the 7-iron ran to the far end. Three putts from 70 feet, the second a miss from 5.', shots: [
-    { lie: 'tee', distance: 150, what: '7-iron', at: [26.18018, -81.69389], finish: 'on' },
+    { lie: 'tee', distance: 150, what: '7-iron', at: [26.18018, -81.69389], finish: 'on', side: 'long' },
     ...putts(70, 5, 1)] },
   { number: 8, par: 4, pin: [26.17581, -81.69334], note: 'Three shots from the sand to reach the green, then an 8-footer for bogey. The start of this hole is missing from the recap, so the sand shots are placed where the watch stopped.', shots: [
     { lie: 'tee', distance: 298, what: 'Driver', at: [26.17821, -81.69391] },

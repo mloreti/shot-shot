@@ -22,6 +22,8 @@ export interface Shot extends Played {
   /** Where a shot at the green finished. `short` also covers wide. */
   finish?: 'short' | 'on' | 'long'
   result?: string
+  /** For a shot that finished on the green: which side of the flag, seen from where it was hit. Left out when nobody said. */
+  side?: 'left' | 'right' | 'short' | 'long'
   /** Counted on the practice page. `drive` was topped or had to be punched out; `chunk` is what the player called one. */
   mistake?: 'drive' | 'chunk'
 }
