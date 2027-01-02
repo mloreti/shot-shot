@@ -87,7 +87,7 @@ export function Tracker({ d }: { d: Drill }) {
         <div className="pair">{d.versus!.map((name, i) => <p key={name} className="count">{last.versus![i]}<small>of 10 center<br />{name}</small></p>)}</div>
         <h1>{VERDICT[v]}</h1>
         <p className="how" role="status">{NEXT[v]}</p>
-        <div className="end"><a className="go" href="#driver-strike">Next: Driver</a><button className="plain" onClick={leave}>Done</button></div>
+        <div className="end"><a className="go" href="#driver-round">Next: Driver</a><button className="plain" onClick={leave}>Done</button></div>
       </div></main>
     )
   }

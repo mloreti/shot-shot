@@ -13,21 +13,21 @@ test('the plan makes sense: goals fit, every drill has a score, and it fills an 
   }
 })
 test('counts balls, stops at the end of a step, and undoes', () => {
-  const p = hit(start(1), Array(12).fill(true))
-  expect(p.shots).toHaveLength(10)
-  expect(good(undo(p))).toBe(9)
+  const p = hit(start(1), Array(7).fill(true))
+  expect(p.shots).toHaveLength(5)
+  expect(good(undo(p))).toBe(4)
 })
 test('two fat in a row goes back a step, but not from the first', () => {
   expect(shouldDrop(hit(start(1), [false, false]), irons)).toBe(false)
-  const two = next(hit(start(1), Array(10).fill(true)))
+  const two = next(hit(start(1), Array(5).fill(true)))
   expect(shouldDrop(hit(two, [false, true, false]), irons)).toBe(false)
   expect(shouldDrop(hit(two, [true, false, false]), irons)).toBe(true)
   expect(back(hit(two, [false, false]))).toMatchObject({ step: 0, shots: [], results: [] })
 })
 test('scores only the steps with a goal', () => {
-  const putts = plan.session.find((d) => d.id === 'putts')!, p = { ...start(1), step: 4, results: [5, 9, 6, 7] }
-  expect(finish(p, putts, 'x')).toEqual({ drill: 'putts', day: 'x', score: 13, of: 20, hit: true })
-  expect(finish({ ...p, results: [5, 9, 10, 6] }, putts, 'x').hit).toBe(false)
+  const putts = plan.session.find((d) => d.id === 'putts-tour')!, p = { ...start(1), step: 5, results: [5, 9, 7, 4, 7] }
+  expect(finish(p, putts, 'x')).toEqual({ drill: 'putts-tour', day: 'x', score: 18, of: 30, hit: true })
+  expect(finish({ ...p, results: [5, 9, 10, 3, 10] }, putts, 'x').hit).toBe(false)
 })
 test('calls never repeat back to back, use everything, and survive a reload', () => {
   const calls = ['a', 'b', 'c']
@@ -45,8 +45,8 @@ test('streaks count back from the latest', () => {
 })
 test('damaged or outdated saves are dropped, not crashed on', () => {
   for (const t of [null, '', '{', '[]', '{"now":{}}']) expect(restore(t, plan.session)).toEqual({ now: {}, log: [] })
-  const now = { irons: { step: 9, shots: [], results: [], seed: 1 }, gone: start(1), putts: start(3) }
-  expect(restore(JSON.stringify({ now, log: [] }), plan.session).now).toEqual({ putts: start(3) })
+  const now = { irons: { step: 9, shots: [], results: [], seed: 1 }, gone: start(1), 'putts-tour': start(3) }
+  expect(restore(JSON.stringify({ now, log: [] }), plan.session).now).toEqual({ 'putts-tour': start(3) })
 })
 test('the driver test adds up each setup and only calls a clear gap', () => {
   const e = finish({ ...start(1), step: 4, results: [1, 4, 2, 5] }, plan.test, 'x')
