@@ -13,8 +13,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallback: null },
+      // Our own worker, src/sw.ts: pages from the network first. Registered in src/site/update.ts.
+      strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts', injectRegister: null,
+      injectManifest: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Shot Shot', short_name: 'Shot Shot',
